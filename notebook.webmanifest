@@ -1,7 +1,7 @@
 {
   "id": "./notebook.html",
-  "name": "My Notebook",
-  "short_name": "Notebook",
+  "name": "Michael’s Notebook",
+  "short_name": "Michael’s Notebook",
   "start_url": "./notebook.html",
   "scope": "./notebook.html",
   "display": "standalone",
