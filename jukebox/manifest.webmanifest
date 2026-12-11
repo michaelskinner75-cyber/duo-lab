@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Michael’s Juke Box",
+  "short_name": "Juke Box",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#190e14",
+  "theme_color": "#190e14",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
