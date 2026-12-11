@@ -1,0 +1,18 @@
+{
+  "id": "./notebook.html",
+  "name": "My Notebook",
+  "short_name": "Notebook",
+  "start_url": "./notebook.html",
+  "scope": "./notebook.html",
+  "display": "standalone",
+  "background_color": "#35271f",
+  "theme_color": "#35271f",
+  "icons": [
+    {
+      "src": "./notebook-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
