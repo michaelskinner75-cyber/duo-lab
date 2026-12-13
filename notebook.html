@@ -181,6 +181,68 @@ body.nb-immersive main>header,body.nb-immersive main>footer,body.nb-immersive #w
 #nbPlanner[data-view="timesheet"] input[type=time]::-webkit-date-and-time-value{min-width:0;max-width:100%;text-align:left;margin:0}
 #notebook #nbPlanner[data-view="timesheet"] .nb-time-card>label{display:block;min-width:0}
 #notebook #nbPlanner[data-view="timesheet"] .nb-time-warning:empty{min-height:0;margin:0}
+
+/* Filofax-inspired appearance only. Storage, backup and section logic are unchanged. */
+#notebook{--folio-leather:#36261e;--folio-paper:#fffaf0;--folio-edge:#c3ad8b;--folio-ink:#392e23;--folio-rings:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='162' viewBox='0 0 42 162'%3E%3Cdefs%3E%3ClinearGradient id='m' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop stop-color='%23fffef6'/%3E%3Cstop offset='.35' stop-color='%23d7d6d0'/%3E%3Cstop offset='.7' stop-color='%237c7871'/%3E%3Cstop offset='1' stop-color='%23c8c4ba'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg%3E%3Cellipse cx='33' cy='23' rx='5' ry='6' fill='%238a7761'/%3E%3Cpath d='M8 17 C-1 17 -1 29 8 29 H31 Q37 29 37 23 Q37 17 31 17Z' fill='url(%23m)' stroke='%236c6863' stroke-width='.8'/%3E%3Cpath d='M7 19 H30' stroke='%23ffffff' stroke-opacity='.8' stroke-width='1.2'/%3E%3Cellipse cx='33' cy='70' rx='5' ry='6' fill='%238a7761'/%3E%3Cpath d='M8 64 C-1 64 -1 76 8 76 H31 Q37 76 37 70 Q37 64 31 64Z' fill='url(%23m)' stroke='%236c6863' stroke-width='.8'/%3E%3Cpath d='M7 66 H30' stroke='%23ffffff' stroke-opacity='.8' stroke-width='1.2'/%3E%3C/g%3E%3C/svg%3E")}
+#notebook .nb-cover{background:repeating-linear-gradient(115deg,#ffffff07 0 1px,transparent 1px 4px),repeating-linear-gradient(32deg,#00000012 0 1px,transparent 1px 5px),radial-gradient(ellipse at 35% 25%,#74513a,#3b251b 72%);color:#f3d9a5}
+#notebook .nb-cover-frame{border-radius:16px;outline:2px dashed #bd9b6677;outline-offset:-8px;border-color:#bda27b88;box-shadow:inset 0 0 25px #1a0d0840}
+#notebook .nb-cover strong{font-weight:500;letter-spacing:1.5px;text-shadow:0 1px 0 #20130c,0 -1px 0 #e4c68b55}
+#notebook .nb-cover:after{right:0;top:47%;bottom:auto;width:48px;height:58px;border:1px solid #ad8b615e;border-radius:13px 0 0 13px;background:radial-gradient(circle at 21px 29px,#f8d79c 0 3px,#a57c3d 4px,#624729 7px,transparent 8px),linear-gradient(120deg,#714a34,#40291e);box-shadow:0 3px 8px #160d0a99}
+#notebook #nbOpened{color-scheme:light;--text:#392e23;--muted:#75624e;--accent:#936540;--panel:#fffaf0;--line:#ccbda4;background:var(--folio-leather);color:var(--folio-ink);gap:0}
+#notebook #nbOpened .nb-toolbar{background:linear-gradient(135deg,#674631,#38261e);border:0;padding:8px 12px;color:#fae9cb}
+#notebook #nbOpened .nb-toolbar button{background:#493225;border:1px solid #ac8963;color:#fff1d6;border-radius:7px;font-size:12px;min-height:34px}
+#notebook #nbCloud{flex-shrink:0;margin:0 8px 6px!important;padding:8px 11px!important;background:#eadcc3;border:1px solid #b8a080!important;border-radius:6px!important;max-height:38dvh;overflow:auto}
+#notebook #nbCloud summary{font-size:13px;color:#493528}
+#notebook #nbCloud label,#notebook #nbCloud p,#notebook #nbCloud small{color:#493528}
+#notebook #nbCloud button{color:#422e23;background:#fff7e6;border-color:#bcaa8b;border-radius:6px}
+#notebook #nbCloud input:not([type=checkbox]){background:#fffaf0;color:#392e23;border-color:#bcaa8b;border-radius:6px}
+#notebook #nbOpened .nb-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:transparent;border:0;padding:0 8px 5px;min-width:0}
+#notebook #nbOpened .nb-tabs button{--tab:#ddc9aa;min-width:0;width:100%;min-height:40px;margin:0;padding:8px 3px;font-size:clamp(11px,2vw,14px);line-height:1.15;background:var(--tab);color:#342b23;border:1px solid #0003;border-radius:8px 8px 2px 2px;box-shadow:inset 0 2px 0 #ffffff55,0 2px 2px #0003;text-align:center;white-space:normal}
+#notebook #nbOpened .nb-tabs [data-section=reminders]{--tab:#d6b778}
+#notebook #nbOpened .nb-tabs [data-section=notes]{--tab:#e4d0ae}
+#notebook #nbOpened .nb-tabs [data-section=calendar]{--tab:#aabf9a}
+#notebook #nbOpened .nb-tabs [data-section=timesheet]{--tab:#a9c1cc}
+#notebook #nbOpened .nb-tabs [data-section=cleaning]{--tab:#c9c1a2}
+#notebook #nbOpened .nb-tabs [data-section=passwords]{--tab:#c6b0c9}
+#notebook #nbOpened .nb-tabs button[aria-pressed=true]{background:#fff9eb;color:#392e23;box-shadow:inset 0 4px 0 var(--tab),0 2px 0 #fff9eb;border-color:#bda98b;font-weight:800}
+#notebook #nbOpened :is(#nbNotes,#nbPlanner,#nbCleaning,#nbVault,#nbReminders){flex:1 1 auto;min-height:0;min-width:0;overflow:auto;margin:0 8px 8px;border:1px solid #b9a482;border-radius:5px 9px 9px 5px;background-color:var(--folio-paper);background-image:var(--folio-rings),linear-gradient(90deg,#70605230 0,#eee4d2 20px,#fffaf0 39px);background-position:0 12px,0 0;background-size:36px 139px,100% 100%;background-repeat:repeat-y,no-repeat;box-shadow:2px 2px 0 #d5c4a8,4px 4px 0 #ab9579;padding:16px 12px 16px 42px;overscroll-behavior:contain}
+#notebook #nbOpened #nbNotes{padding:0 0 0 42px;align-content:start}
+#notebook #nbNotes .nb-index{background:#f0e7d5;border-color:#d3c2a6}
+#notebook #nbNotes .nb-paper{background:#fffdf4;padding:16px 14px 14px 23px;min-height:260px}
+#notebook #nbNotes .nb-paper:before{left:14px}
+#notebook #nbNotes .nb-paper textarea{min-height:180px}
+#notebook #nbOpened :is(#nbReminders,#nbCleaning,#nbVault) h2{font:700 clamp(22px,3vw,30px) Georgia,serif;letter-spacing:-.4px}
+#notebook #nbOpened :is(#nbReminders,#nbCleaning,#nbVault) h2{padding-bottom:9px;border-bottom:1px solid #cfbea2}
+#notebook #nbOpened :is(.rem-card,.nb-time-card,.clean-category,.vault-card){background-color:#fffdf5;border-radius:5px}
+#notebook #nbOpened .rem-card.important{background-color:#fff1df}
+#notebook #nbOpened .clean-category.complete{border-color:#a7b69a}
+#notebook #nbOpened .nb-time-summary{background:#5d4432;border-radius:5px}
+#notebook #nbOpened .nb-plan-bar{background:var(--folio-paper)}
+#notebook #nbOpened #nbVault button{border-radius:6px}
+@media(min-width:720px){
+ #notebook #nbOpened{display:grid;grid-template-columns:minmax(0,1fr) clamp(104px,15vw,140px);grid-template-rows:auto auto minmax(0,1fr);overflow:hidden;align-items:stretch}
+ #notebook #nbOpened .nb-toolbar{grid-area:1/1/2/3}
+ #notebook #nbCloud{grid-area:2/1/3/3}
+ #notebook #nbOpened .nb-tabs{grid-area:3/2/4/3;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:6px;padding:12px 8px 8px 0;overflow:auto;align-self:stretch}
+ #notebook #nbOpened .nb-tabs button{flex:0 0 auto;min-height:48px;border-radius:0 9px 9px 0;text-align:left;padding:9px 8px;font-size:13px}
+ #notebook #nbOpened .nb-tabs button[aria-pressed=true]{box-shadow:inset 4px 0 0 var(--tab),2px 1px 3px #0003}
+ #notebook #nbOpened :is(#nbNotes,#nbPlanner,#nbCleaning,#nbVault,#nbReminders){grid-area:3/1/4/2;margin-right:2px}
+ #notebook #nbOpened #nbNotes{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(260px,1fr)}
+ #notebook #nbNotes .nb-index{border-right:0;border-bottom:1px solid #d3c2a6}
+ #notebook #nbNotes .nb-page-list{flex-direction:row;max-height:70px}
+ #notebook #nbNotes .nb-page-list button{width:auto;max-width:180px}
+}
+@media(min-width:1050px){
+ #notebook #nbOpened #nbNotes{grid-template-columns:minmax(150px,.3fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ #notebook #nbNotes .nb-index{border-right:1px solid #d3c2a6;border-bottom:0}
+ #notebook #nbNotes .nb-page-list{flex-direction:column;max-height:none}
+ #notebook #nbNotes .nb-page-list button{width:100%;max-width:100%}
+}
+@media(max-width:420px){
+ #notebook #nbOpened :is(#nbNotes,#nbPlanner,#nbCleaning,#nbVault,#nbReminders){background-size:24px 116px,100% 100%;padding-left:29px;padding-right:8px;background-image:var(--folio-rings),linear-gradient(90deg,#d8cbb7,#fffaf0 29px)}
+ #notebook #nbOpened #nbNotes{padding-left:29px;padding-right:0}
+}
+
 </style></head><body class="nb-immersive"><div id="notebook" class="tool">
 <div id="nbClosed"><button id="nbOpen" class="nb-cover" aria-label="Open my notebook"><span class="nb-cover-frame" aria-hidden="true"></span><span class="nb-cover-mark">✒</span><strong>Michael’s<br>Notebook</strong><small class="nb-credit">App development By Michael Skinner</small></button></div>
 <div id="nbOpened" hidden><div class="bar nb-toolbar"><button id="nbClose">Show cover</button><button id="nbExport">Export notebook</button></div><details id="nbCloud" style="color:#392e23;margin:10px 0;padding:12px;border:1px solid currentColor;border-radius:10px"><summary style="cursor:pointer;font-weight:bold">☁ Google Sheets backup</summary><p id="nbCloudStatus" style="color:#392e23;font-weight:600" role="status" aria-live="polite">Not connected</p><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="nbCloudSave">Back up now</button><button type="button" id="nbCloudLoad">Restore latest backup</button><button type="button" id="nbCloudDownload">Download backup file</button><button type="button" id="nbCloudImport">Restore backup file</button><a id="nbCloudDownloadLink" hidden>Download backup file manually</a><input id="nbCloudFile" type="file" accept=".json,.txt,application/json,text/plain" hidden></div><label style="display:block;margin-top:12px"><input type="checkbox" id="nbCloudAuto"> Automatically back up changes</label><details style="margin-top:10px"><summary>Connection setup</summary><p>The notebook already knows your Google Sheets web app URL. On a new device, enter only your private backup key and select Connect and test.</p><details><summary>Advanced: create or redeploy the Google Sheets connection</summary><p>Open your existing <a href="https://docs.google.com/spreadsheets/d/1il2njv31OGY8bFQ-lcqsaVBdLuQqYdhPgE8fl4as-Us/edit" target="_blank" rel="noopener">Notebook Backup spreadsheet</a>, then open Extensions → Apps Script and paste the <a href="https://github.com/michaelskinner75-cyber/duo-lab/blob/main/notebook-backup.gs" target="_blank" rel="noopener">backup script</a>. Run setup, copy the backup key from the execution log, then deploy as a web app (execute as Me, access Anyone). The key is required for every request. Keep it private.</p></details><label style="display:block">Web app URL<input id="nbCloudUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" style="width:100%;box-sizing:border-box"></label><label style="display:block">Backup key<input id="nbCloudKey" type="password" autocomplete="off" style="width:100%;box-sizing:border-box"></label><button type="button" id="nbCloudCopyUrl">Copy web app URL</button><button type="button" id="nbCloudConnect">Connect and test</button><button type="button" id="nbCloudDisconnect">Disconnect</button></details><small>Backups include reminders, notes, calendar events, planner tasks, timesheets, cleaning checklists and your encrypted password vault. A four-digit PIN provides limited protection against offline guessing; keep the spreadsheet and backup key private. Your data stays on this device too. Restore replaces this device's notebook after confirmation; it does not automatically merge devices.</small></details>
