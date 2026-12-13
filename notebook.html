@@ -313,7 +313,7 @@ if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch
 
 ;(function(){
 const keys=['notebook:v1','notebook:planner:v1','notebook:events:v1','notebook:timesheet:v1','notebook:cleaning:v1'];const optionalKey=keys[4];
-const defaultBackupUrl="https://script.google.com/macros/s/AKfycbwtrZ7c8JxlCAUrwh-QrWg0GshBR-SnVJRjX342ItN0bVOZRddPlv2di8YR86ah4atE/exec";
+const defaultBackupUrl="https://script.google.com/macros/s/AKfycbwtrZ7c8JxICAUrwh-QrWg0GshBR-SnVJRjX342ItN0bVOZRddPIv2di8YR86ah4atE/exec";
 const settingsKey='notebook:backup-settings:v1',pendingKey='notebook:backup-pending:v1',rescueKey='notebook:before-restore:v1';
 const e=id=>document.getElementById(id), status=e('nbCloudStatus');
 let config={};try{config=JSON.parse(store.get(settingsKey)||'{}')||{}}catch{}
