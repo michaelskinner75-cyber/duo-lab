@@ -156,6 +156,12 @@ body.nb-immersive main>header,body.nb-immersive main>footer,body.nb-immersive #w
 #nbCleaning .clean-home-room .clean-room-count{flex-shrink:0}
 #nbCleaning .clean-clear-room{position:absolute;right:8px;top:9px;min-height:40px;padding:8px 10px;font-size:12px;color:#76513d;white-space:nowrap}
 #nbCleaning .clean-clear-room:disabled{opacity:.45}
+#nbCleaning .clean-room-heading{display:flex;flex-direction:column;gap:4px;flex:1 1 100px;min-width:0}
+#nbCleaning .clean-room-heading .clean-room-name{flex:none}
+#nbCleaning .clean-day-label{font-size:12px;line-height:1.3;font-weight:600;color:#76513d;overflow-wrap:anywhere}
+#nbCleaning .clean-day-label.scheduled{color:#4d6242}
+#nbCleaning .clean-day-field{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;color:#67513e;font-size:14px}
+#nbCleaning .clean-day-field select{flex:1 1 140px;width:auto;min-width:0;padding:9px;background:#fffaf0;color:#382a20;border:1px solid #c8b89d;border-radius:8px;font-size:16px}
 #nbCleaning .clean-task-total{font-size:13px;margin:7px 0 0;color:#776450}
 @media(max-width:380px){#nbCleaning .clean-room-name{font-size:15px}#nbCleaning .clean-form button{padding:9px 7px}}
 #notebook .nb-tabs button{flex:1 1 22%;font-size:clamp(11px,2.5vw,15px)}
@@ -259,19 +265,21 @@ const initial=workDuration(v);daily.textContent=hoursText(initial.minutes);warn.
 
 const cleanKey='notebook:cleaning:v1';
 const defaultRooms=['Bedroom','Upstairs hall','Downstairs hall','Upstairs bathroom','Kitchen','Downstairs bathroom','Living room'];
-function freshRooms(){return defaultRooms.map(name=>({name,done:false,tasks:[]}))}
+const cleaningDays=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+function validCleaningDay(d){return d===undefined||d===''||cleaningDays.includes(d)}
+function freshRooms(){return defaultRooms.map(name=>({name,done:false,tasks:[],day:''}))}
 function validTask(t){return t&&typeof t.name==='string'&&t.name.trim()&&t.name.length<=150&&typeof t.done==='boolean'}
-function validRooms(value){return Array.isArray(value)&&value.every(r=>r&&typeof r.name==='string'&&r.name.trim()&&r.name.length<=100&&typeof r.done==='boolean'&&(r.tasks===undefined||(Array.isArray(r.tasks)&&r.tasks.every(validTask))))}
+function validRooms(value){return Array.isArray(value)&&value.every(r=>r&&typeof r.name==='string'&&r.name.trim()&&r.name.length<=100&&typeof r.done==='boolean'&&validCleaningDay(r.day)&&(r.tasks===undefined||(Array.isArray(r.tasks)&&r.tasks.every(validTask))))}
 let cleanRooms;try{cleanRooms=JSON.parse(store.get(cleanKey)||'null')}catch{}
 if(!validRooms(cleanRooms))cleanRooms=freshRooms();
-else cleanRooms=cleanRooms.map(r=>({...r,tasks:r.tasks||[]}));
+else cleanRooms=cleanRooms.map(r=>({...r,tasks:r.tasks||[],day:r.day||''}));
 function roomComplete(r){return r.tasks.length?r.tasks.every(t=>t.done):r.done}
 function normaliseRoom(r){r.done=roomComplete(r)}
 function resetCleaningRoom(r){r.done=false;r.tasks.forEach(t=>t.done=false)}
 cleanRooms.forEach(normaliseRoom);
 const expandedRooms=new Set();let cleanReordering=false;
 function saveCleaning(){el('cleanStatus').textContent=store.set(cleanKey,JSON.stringify(cleanRooms))?'Saved on this device':'Not saved — storage unavailable'}
-function cleaningExport(){return '\n\nCLEANING SCHEDULE\n'+cleanRooms.map(r=>(roomComplete(r)?'[x] ':'[ ] ')+r.name+'\n'+r.tasks.map(t=>'  '+(t.done?'[x] ':'[ ] ')+t.name).join('\n')).join('\n\n')}
+function cleaningExport(){return '\n\nCLEANING SCHEDULE\n'+cleanRooms.map(r=>(roomComplete(r)?'[x] ':'[ ] ')+r.name+(r.day?' — '+r.day:'')+'\n'+r.tasks.map(t=>'  '+(t.done?'[x] ':'[ ] ')+t.name).join('\n')).join('\n\n')}
 function cleanSummary(){const total=cleanRooms.length,done=cleanRooms.filter(roomComplete).length,all=total>0&&done===total,tasks=cleanRooms.flatMap(r=>r.tasks);el('cleanCount').textContent=done+' of '+total+' rooms clean';el('cleanTaskTotal').textContent=tasks.filter(t=>t.done).length+' of '+tasks.length+' cleaning tasks complete';el('cleanProgress').max=total||1;el('cleanProgress').value=done;el('cleanComplete').hidden=!all;el('cleanReset').disabled=!all}
 function reorderRoom(list,from,to){if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=list.length||to>=list.length||from===to)return false;const [room]=list.splice(from,1);list.splice(to,0,room);return true}
 function moveCleanRoom(room,delta){const from=cleanRooms.indexOf(room),to=from+delta;if(!reorderRoom(cleanRooms,from,to))return;saveCleaning();renderCleaning();const box=el('cleanRooms'),next=box.querySelector('[data-order-index="'+to+'"][data-direction="'+delta+'"]'),other=box.querySelector('[data-order-index="'+to+'"][data-direction="'+(-delta)+'"]');if(next&&!next.disabled)next.focus();else other?.focus()}
@@ -279,7 +287,10 @@ el('cleanOrder').onclick=()=>{cleanReordering=!cleanReordering;renderCleaning()}
 function renderCleaning(){const box=el('cleanRooms');el('cleanOrder').textContent=cleanReordering?'Done reordering':'↕ Reorder rooms';el('cleanOrder').setAttribute('aria-pressed',String(cleanReordering));el('cleanOrderHint').hidden=!cleanReordering;box.replaceChildren();if(!cleanRooms.length)box.append(node('p','Add a room to begin.'));cleanRooms.forEach((room,i)=>{
  const cat=node('details',undefined,'clean-category'),summary=node('summary'),name=node('span',room.name,'clean-room-name'),count=node('span',undefined,'clean-room-count'),body=node('div',undefined,'clean-room-body');
  cat.open=expandedRooms.has(room);cat.ontoggle=()=>{if(!cat.isConnected)return;if(cat.open)expandedRooms.add(room);else expandedRooms.delete(room)};
- summary.append(name,count);cat.append(summary,body);
+ const heading=node('span',undefined,'clean-room-heading'),dayLabel=node('span',undefined,'clean-day-label');heading.append(name,dayLabel);
+ function updateDayLabel(){dayLabel.textContent=room.day?'Scheduled: '+room.day:'No day set';dayLabel.classList.toggle('scheduled',!!room.day)}
+ updateDayLabel();summary.append(heading,count);cat.append(summary,body);
+ const dayField=node('label','Cleaning day','clean-day-field'),daySelect=document.createElement('select');daySelect.setAttribute('aria-label','Scheduled cleaning day for '+room.name);['',...cleaningDays].forEach(day=>{const option=node('option',day||'No day set');option.value=day;daySelect.append(option)});daySelect.value=room.day||'';daySelect.onchange=()=>{room.day=daySelect.value;updateDayLabel();saveCleaning()};dayField.append(daySelect);body.append(dayField);
  const actions=node('div',undefined,'clean-room-actions'),allLabel=node('label'),allBox=document.createElement('input');allBox.type='checkbox';const allText=node('span',room.tasks.length?'Mark all tasks complete':'Mark room clean');allLabel.append(allBox,allText);
  const rows=[];
  const clearRoom=btn('Clear room',()=>{resetCleaningRoom(room);rows.forEach(({row,cb})=>{cb.checked=false;row.classList.remove('done')});updateRoom();saveCleaning()},'clean-clear-room');
@@ -292,7 +303,7 @@ function renderCleaning(){const box=el('cleanRooms');el('cleanOrder').textConten
  allBox.onchange=()=>{room.done=allBox.checked;rows.forEach(({row,cb,task})=>{task.done=allBox.checked;cb.checked=task.done;row.classList.toggle('done',task.done)});updateRoom();saveCleaning()};
  const removeRoom=btn('Remove room',()=>{if(!confirm('Remove '+room.name+' and all its cleaning tasks?'))return;expandedRooms.delete(room);cleanRooms.splice(i,1);saveCleaning();renderCleaning()});actions.append(allLabel,removeRoom);body.append(actions);if(cleanReordering){const wrap=node('div',undefined,'clean-order-row'),controls=node('div',undefined,'clean-order-controls');[-1,1].forEach(delta=>{const b=btn(delta===-1?'↑':'↓',()=>moveCleanRoom(room,delta));b.disabled=i+delta<0||i+delta>=cleanRooms.length;b.setAttribute('aria-label','Move '+room.name+(delta===-1?' up':' down'));b.dataset.orderIndex=String(i);b.dataset.direction=String(delta);controls.append(b)});wrap.append(cat,controls);box.append(wrap)}else{const wrap=node('div',undefined,'clean-home-room');wrap.append(cat,clearRoom);box.append(wrap)}updateRoom()
  });cleanSummary()}
-el('cleanForm').onsubmit=e=>{e.preventDefault();const input=el('cleanName'),name=input.value.trim();if(!name)return;if(cleanRooms.some(r=>r.name.toLowerCase()===name.toLowerCase())){el('cleanStatus').textContent='This room is already on your list.';return}const room={name,done:false,tasks:[]};cleanRooms.push(room);expandedRooms.add(room);input.value='';saveCleaning();renderCleaning();el('cleanRooms').querySelector('input[data-room-index="'+(cleanRooms.length-1)+'"]')?.focus()};
+el('cleanForm').onsubmit=e=>{e.preventDefault();const input=el('cleanName'),name=input.value.trim();if(!name)return;if(cleanRooms.some(r=>r.name.toLowerCase()===name.toLowerCase())){el('cleanStatus').textContent='This room is already on your list.';return}const room={name,done:false,tasks:[],day:''};cleanRooms.push(room);expandedRooms.add(room);input.value='';saveCleaning();renderCleaning();el('cleanRooms').querySelector('input[data-room-index="'+(cleanRooms.length-1)+'"]')?.focus()};
 el('cleanReset').onclick=()=>{if(!cleanRooms.length||!cleanRooms.every(roomComplete))return;cleanRooms.forEach(resetCleaningRoom);saveCleaning();renderCleaning()};
 cover();
 syncBook(true);
@@ -312,7 +323,7 @@ function persist(){return store.set(settingsKey,JSON.stringify(config))}
 function snapshot(){const data={};for(const k of keys)data[k]=store.get(k);return {version:1,data}}
 function validate(p){
  if(!p||p.version!==1||!p.data||typeof p.data!=='object')throw Error('Invalid notebook backup');
- for(const k of keys){if(!Object.prototype.hasOwnProperty.call(p.data,k)){if(k===optionalKey)continue;throw Error('Missing notebook section')};const v=p.data[k];if(v===null)continue;if(typeof v!=='string')throw Error('Invalid notebook section');const x=JSON.parse(v);if(k===keys[0]){if(!x||!Array.isArray(x.pages)||!x.pages.length||x.pages.some(y=>!y||typeof y.title!=='string'||typeof y.body!=='string'))throw Error('Invalid notes')}else if(k===keys[2]){if(!Array.isArray(x))throw Error('Invalid calendar')}else if(k===optionalKey){if(!Array.isArray(x)||x.some(r=>!r||typeof r.name!=='string'||!r.name.trim()||r.name.length>100||typeof r.done!=='boolean'||(r.tasks!==undefined&&(!Array.isArray(r.tasks)||r.tasks.some(t=>!t||typeof t.name!=='string'||!t.name.trim()||t.name.length>150||typeof t.done!=='boolean')))))throw Error('Invalid cleaning schedule')}else if(!x||typeof x!=='object'||Array.isArray(x))throw Error('Invalid planner or timesheet')}
+ for(const k of keys){if(!Object.prototype.hasOwnProperty.call(p.data,k)){if(k===optionalKey)continue;throw Error('Missing notebook section')};const v=p.data[k];if(v===null)continue;if(typeof v!=='string')throw Error('Invalid notebook section');const x=JSON.parse(v);if(k===keys[0]){if(!x||!Array.isArray(x.pages)||!x.pages.length||x.pages.some(y=>!y||typeof y.title!=='string'||typeof y.body!=='string'))throw Error('Invalid notes')}else if(k===keys[2]){if(!Array.isArray(x))throw Error('Invalid calendar')}else if(k===optionalKey){if(!Array.isArray(x)||x.some(r=>!r||typeof r.name!=='string'||!r.name.trim()||r.name.length>100||typeof r.done!=='boolean'||(r.day!==undefined&&!['','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].includes(r.day))||(r.tasks!==undefined&&(!Array.isArray(r.tasks)||r.tasks.some(t=>!t||typeof t.name!=='string'||!t.name.trim()||t.name.length>150||typeof t.done!=='boolean')))))throw Error('Invalid cleaning schedule')}else if(!x||typeof x!=='object'||Array.isArray(x))throw Error('Invalid planner or timesheet')}
  return p;
 }
 function setPending(v){store.set(pendingKey,v?'1':'0')}
