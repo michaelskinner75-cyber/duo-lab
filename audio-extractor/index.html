@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0d1320"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Audio Extractor"><title>Michael’s Audio Extractor</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1320;--panel:#161f30;--border:#2b384e;--ink:#f4f7ff;--muted:#aab7cc;--accent:#63e6cf}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#203857,transparent 45%),var(--bg);font:16px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--ink);min-height:100dvh}main{max-width:1050px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}a{color:var(--accent)}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}header a{font-size:13px;text-decoration:none}h1{font-size:clamp(25px,5vw,37px);letter-spacing:-1.2px;margin:8px 0}h2{font-size:17px;margin:0 0 14px}p{color:var(--muted);line-height:1.5;margin:8px 0}.eyebrow{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--accent)}.layout{display:grid;gap:14px}.panel{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:18px;min-width:0}.pick{display:block;border:1px dashed #5e8a99;border-radius:15px;text-align:center;padding:22px 12px;background:#1e3541;color:var(--ink);cursor:pointer}.pick strong{display:block;font-size:19px;margin:4px 0}.pick small{color:var(--muted)}.pick:focus-within{outline:2px solid var(--accent)}.pick input{position:absolute;width:1px;height:1px;opacity:0}video{width:100%;max-height:260px;background:#070a10;border-radius:12px;margin-top:12px}audio{width:100%;margin:12px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}label.field{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}input,select,button{font:inherit}input[type=number],select{width:100%;background:#101827;border:1px solid var(--border);color:var(--ink);padding:12px;border-radius:10px;min-width:0}input[type=range]{width:100%;accent-color:var(--accent)}button,.btn{border:1px solid var(--border);background:#253248;border-radius:12px;color:var(--ink);font-weight:700;padding:13px 15px;cursor:pointer;text-decoration:none;text-align:center;touch-action:manipulation}button:disabled{opacity:.45;cursor:default}button.primary{background:var(--accent);color:#0a2824;border:0;width:100%;margin-top:16px}button:focus-visible,a:focus-visible{outline:2px solid var(--accent)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions>*{flex:1}small{font-size:12px;color:var(--muted)}.filename{overflow-wrap:anywhere;color:var(--ink);font-weight:600}.status{margin-top:12px;min-height:22px;overflow-wrap:anywhere;font-size:14px}.error{color:#ffb4ad}.success{color:var(--accent)}progress{width:100%;accent-color:var(--accent);height:8px;margin:12px 0}.privacy{font-size:12px;margin:18px 0;text-align:center}footer{text-align:center;font-size:11px;color:var(--muted);margin-top:16px}[hidden]{display:none!important}@media(min-width:680px){.layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.result{grid-column:1/-1}.panel{padding:22px}}@media(max-width:340px){.two{grid-template-columns:1fr}}
+</style></head><body><main>
+<header><a href="../">← Duo Lab</a><span class="eyebrow">AUDIO STUDIO / 01</span></header>
+<div class="eyebrow">VIDEO → AUDIO</div><h1>Michael’s Audio Extractor</h1><p>Turn your videos into audio files, privately on your device.</p>
+<div class="layout" style="margin-top:20px">
+<section class="panel"><h2>1 · Choose a video</h2><label class="pick"><input id="file" type="file" accept="video/*,.mov,.mp4,.m4v,.mkv,.avi,.webm,.3gp"><span style="font-size:30px">♫</span><strong>Choose video</strong><small>Photos or Files · MP4, MOV and more</small></label><p id="name" class="filename" hidden></p><p id="info"></p><video id="video" controls playsinline preload="metadata" hidden></video><small id="previewNote" hidden>Video preview is not supported by this browser. Extraction may still work.</small></section>
+<section class="panel"><h2>2 · Audio settings</h2><div class="two"><div><label class="field" for="format">Output format</label><select id="format"><option value="mp3">MP3</option><option value="m4a">M4A (AAC)</option><option value="wav">WAV (lossless PCM)</option></select></div><div><label class="field" for="quality">Quality</label><select id="quality"><option value="128">128 kbps · Small</option><option value="192" selected>192 kbps · High</option><option value="256">256 kbps</option><option value="320">320 kbps</option></select></div></div>
+<div class="two"><div><label class="field" for="start">Start (seconds)</label><input id="start" type="number" min="0" step="0.1" value="0"></div><div><label class="field" for="end">End (seconds)</label><input id="end" type="number" min="0" step="0.1" placeholder="Full length"></div></div>
+<div class="actions"><button id="setStart" disabled>Use current time as start</button><button id="setEnd" disabled>Use current time as end</button></div>
+<div class="actions"><button id="resetTrim" disabled>Reset trim</button></div><label class="field" for="volume">Volume · <span id="volumeText">100%</span></label><input id="volume" type="range" min="0" max="200" step="5" value="100">
+<div class="two"><div><label class="field" for="fadeIn">Fade in (seconds)</label><input id="fadeIn" type="number" min="0" max="30" step=".1" value="0"></div><div><label class="field" for="fadeOut">Fade out (seconds)</label><input id="fadeOut" type="number" min="0" max="30" step=".1" value="0"></div></div>
+<button class="primary" id="extract" disabled>Extract audio</button><button id="cancel" hidden style="width:100%;margin-top:8px">Cancel conversion</button><progress id="progress" hidden></progress><div id="status" class="status" role="status" aria-live="polite">Choose a video to get started.</div><small>First conversion downloads the free audio engine (~31 MB). Keep this page open while processing.</small></section>
+<section id="result" class="panel result" hidden><h2>3 · Your audio is ready</h2><p id="outInfo" class="filename"></p><audio id="audio" controls preload="metadata"></audio><div class="actions"><a class="btn" id="download">Save audio</a><button id="share" hidden>Share / Save to Files</button></div></section>
+</div><p class="privacy">No account · No upload server · Your media is processed locally</p><footer>App development by Michael Skinner · v1.0</footer>
+</main><script type="module">
+const $=id=>document.getElementById(id);
+let file=null,videoURL=null,resultURL=null,outputFile=null,duration=null,engine=null,busy=false,run=0,loadAbort=null,engineURLs=[];
+const fields=['file','format','quality','start','end','volume','fadeIn','fadeOut','setStart','setEnd','resetTrim'];
+const fmtTime=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const mb=n=>(n/1048576).toFixed(1)+' MB';
+function status(msg,kind=''){$('status').textContent=msg;$('status').className='status '+kind}
+function setBusy(v){busy=v;for(const id of fields)$(id).disabled=v;$('extract').disabled=v||!file;$('cancel').hidden=!v;$('progress').hidden=!v;if(v)$('progress').removeAttribute('value');else syncFields()}
+function syncFields(){$('quality').disabled=busy||$('format').value==='wav';for(const id of ['setStart','setEnd'])$(id).disabled=busy||!file||!Number.isFinite($('video').duration);$('resetTrim').disabled=busy||!file}
+function clearResult(){if(resultURL)URL.revokeObjectURL(resultURL);resultURL=null;outputFile=null;$('audio').removeAttribute('src');$('audio').load();$('download').removeAttribute('href');$('result').hidden=true}
+function resetTrim(){$('start').value=0;$('end').value='';$('end').placeholder=duration?duration.toFixed(1):'Full length'}
+$('file').onchange=()=>{const selected=$('file').files[0];if(!selected)return;clearResult();if(videoURL)URL.revokeObjectURL(videoURL);file=selected;duration=null;resetTrim();$('name').hidden=false;$('name').textContent=file.name;$('info').textContent=mb(file.size);$('previewNote').hidden=true;videoURL=URL.createObjectURL(file);$('video').hidden=false;$('video').src=videoURL;$('video').load();$('extract').disabled=false;syncFields();status(file.size>150*1048576?'Large video: your phone may run out of memory. Try a shorter clip if needed.':'Ready to extract.')};
+$('video').onloadedmetadata=()=>{duration=Number.isFinite($('video').duration)?$('video').duration:null;if(duration){$('info').textContent=mb(file.size)+' · '+fmtTime(duration);$('end').placeholder=duration.toFixed(1)}syncFields()};
+$('video').onerror=()=>{$('video').hidden=true;$('previewNote').hidden=false;syncFields()};
+$('setStart').onclick=()=>{$('start').value=$('video').currentTime.toFixed(1)};
+$('setEnd').onclick=()=>{$('end').value=$('video').currentTime.toFixed(1)};
+$('resetTrim').onclick=resetTrim;
+$('format').onchange=syncFields;
+$('volume').oninput=()=>{$('volumeText').textContent=$('volume').value+'%'};
+function disposeEngine(){if(loadAbort)loadAbort.abort();loadAbort=null;if(engine)engine.terminate();engine=null;for(const u of engineURLs)URL.revokeObjectURL(u);engineURLs=[]}
+$('cancel').onclick=()=>{++run;disposeEngine();setBusy(false);status('Conversion cancelled. You can try again.')};
+async function blobURL(url,type,signal){const response=await fetch(url,{signal});if(!response.ok)throw Error('Audio engine download failed ('+response.status+').');const u=URL.createObjectURL(new Blob([await response.arrayBuffer()],{type}));if(signal.aborted){URL.revokeObjectURL(u);throw Error('Cancelled')}engineURLs.push(u);return u}
+async function getEngine(token){
+ if(engine?.loaded)return engine;
+ status('Loading audio engine…');
+ const {FFmpeg}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.15/dist/esm/index.js');
+ if(token!==run)throw Error('Cancelled');
+ const instance=new FFmpeg();engine=instance;loadAbort=new AbortController();
+ const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm/';
+ const timer=setTimeout(()=>{if(engine===instance){loadAbort?.abort();instance.terminate()}},120000);
+ try{
+ const [coreURL,wasmURL]=await Promise.all([blobURL(base+'ffmpeg-core.js','text/javascript',loadAbort.signal),blobURL(base+'ffmpeg-core.wasm','application/wasm',loadAbort.signal)]);
+ if(token!==run)throw Error('Cancelled');
+ await Promise.race([instance.load({classWorkerURL:new URL('./worker.js',location.href).href,coreURL,wasmURL}),new Promise((_,reject)=>loadAbort.signal.addEventListener('abort',()=>reject(Error('Audio engine loading stopped. Check your connection and retry.')),{once:true}))]);
+ return instance;
+ }finally{clearTimeout(timer)}
+}
+$('extract').onclick=async()=>{
+ if(!file||busy)return;
+ const start=Number($('start').value||0),end=$('end').value===''?duration:Number($('end').value),vol=Number($('volume').value)/100,fi=Number($('fadeIn').value||0),fo=Number($('fadeOut').value||0),format=$('format').value,quality=$('quality').value;
+ if(!Number.isFinite(start)||start<0||(end!==null&&(!Number.isFinite(end)||end<=start))||(duration!==null&&(start>=duration||end>duration+.11))){status('Choose a valid start and end within the video.','error');return}
+ const length=end===null?null:end-start;
+ if(!Number.isFinite(fi)||!Number.isFinite(fo)||fi<0||fo<0||fi>30||fo>30||(length!==null&&fi+fo>length+.01)||(fo>0&&length===null)){status('Check fade times. Fade-out needs a known end time, and fades must fit inside the clip.','error');return}
+ const input=file,token=++run;let ff=null,progressHandler=null,logHandler=null,lastLog='',mounted=false,createdDir=false;
+ const ext=(input.name.split('.').pop()||'mp4').replace(/[^a-z0-9]/gi,'').slice(0,8)||'mp4';
+ const source='input.'+ext,output='output.'+format;
+ clearResult();$('video').pause();setBusy(true);
+ try{
+ ff=await getEngine(token);if(token!==run)return;
+ status('Preparing video…');
+ let sourcePath=source;
+ try{await ff.createDir('/input');createdDir=true;await ff.mount('WORKERFS',{blobs:[{name:source,data:input}]},'/input');mounted=true;sourcePath='/input/'+source}catch(e){if(token!==run)return;await ff.writeFile(source,new Uint8Array(await input.arrayBuffer()))}
+ if(token!==run)return;
+ const args=['-hide_banner','-ss',String(start),'-i',sourcePath,'-map','0:a:0','-vn'];
+ if(length!==null)args.push('-t',String(length));
+ const filters=[];if(vol!==1)filters.push('volume='+vol);if(fi>0)filters.push('afade=t=in:st=0:d='+fi);if(fo>0)filters.push('afade=t=out:st='+Math.max(0,length-fo)+':d='+fo);if(filters.length)args.push('-af',filters.join(','));
+ if(format==='mp3')args.push('-c:a','libmp3lame','-b:a',quality+'k','-ac','2');else if(format==='m4a')args.push('-c:a','aac','-b:a',quality+'k','-ac','2','-movflags','+faststart');else args.push('-c:a','pcm_s16le');
+ args.push(output);
+ progressHandler=({time})=>{if(token!==run)return;if(length&&Number.isFinite(time)){$('progress').max=1;$('progress').value=Math.max(0,Math.min(.99,time/1000000/length))}};
+ logHandler=({message})=>{lastLog=message||lastLog};
+ ff.on('progress',progressHandler);ff.on('log',logHandler);
+ status('Extracting '+format.toUpperCase()+'… Keep this screen open.');
+ const rc=await ff.exec(args);if(token!==run)return;
+ if(rc!==0)throw Error(/matches no streams|does not contain any stream/i.test(lastLog)?'This video has no audio track.':'Could not extract the audio. The video may have no audio, an unsupported codec, or exceed device memory.');
+ const bytes=await ff.readFile(output);if(token!==run)return;if(!(bytes instanceof Uint8Array)||bytes.length===0)throw Error('No audio was produced.');
+ const type={mp3:'audio/mpeg',m4a:'audio/mp4',wav:'audio/wav'}[format];
+ const filename=input.name.replace(/\.[^.]+$/,'')+(start>0||$('end').value!==''?'-trimmed':'')+'.'+format;
+ outputFile=new File([bytes],filename,{type});resultURL=URL.createObjectURL(outputFile);
+ $('audio').src=resultURL;$('download').href=resultURL;$('download').download=filename;$('outInfo').textContent=filename+' · '+mb(outputFile.size);$('share').hidden=!(navigator.share&&navigator.canShare&&navigator.canShare({files:[outputFile]}));$('result').hidden=false;status('Audio extracted successfully.','success');$('result').scrollIntoView({block:'nearest',behavior:'smooth'});
+ }catch(e){if(token===run){status(String(e?.message||e||'Conversion failed.')+' Try a shorter video or another format if needed.','error');disposeEngine()}}
+ finally{if(token===run){if(ff&&ff===engine&&ff.loaded){if(progressHandler)ff.off('progress',progressHandler);if(logHandler)ff.off('log',logHandler);try{await ff.deleteFile(output)}catch{}if(mounted)try{await ff.unmount('/input')}catch{}else try{await ff.deleteFile(source)}catch{}if(createdDir)try{await ff.deleteDir('/input')}catch{}}if(token===run)setBusy(false)}}
+};
+$('share').onclick=async()=>{if(!outputFile)return;try{await navigator.share({files:[outputFile],title:outputFile.name})}catch(e){if(e.name!=='AbortError')status('Sharing was unavailable. Use Save audio instead.','error')}};
+syncFields();
+</script></body></html>
