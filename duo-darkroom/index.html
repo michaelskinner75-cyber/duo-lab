@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101214">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Duo Darkroom">
+<title>Duo Darkroom</title>
+<link rel="icon" href="./icon.png" type="image/png">
+<link rel="apple-touch-icon" href="./icon.png">
+<style>
+:root{color-scheme:dark;--bg:#101214;--panel:#191c20;--edge:#32373e;--text:#f6f3ea;--muted:#b9bdc5;--accent:#f3c778;--blue:#a7c9f3}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:radial-gradient(ellipse at 84% 0,#222633,transparent 54%),var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,sans-serif;min-height:100dvh}main{max-width:1370px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.top h1{margin:1px 0 0;font:600 clamp(29px,5vw,48px)/1.1 Georgia,serif;letter-spacing:-.035em}.back{color:var(--blue);text-decoration:none;font-size:13px;font-weight:650}.tag{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.13em}.intro{color:var(--muted);font-size:14px;margin:10px 0 15px}.layout{display:grid;gap:12px;align-items:start}.panel{min-width:0;border:1px solid var(--edge);border-radius:15px;background:var(--panel);overflow:hidden}.controls{display:grid;gap:10px}.card{padding:12px}.stage{display:grid;place-items:center;min-height:170px;background:#0b0d10;padding:5px;position:relative;overflow:hidden}.stage.drag{outline:2px solid var(--accent);outline-offset:-3px}.empty{text-align:center;padding:14px 10px;color:var(--muted);max-width:30ch}.empty svg{width:48px;height:48px;color:var(--accent);display:block;margin:0 auto 4px}.empty strong{color:var(--text);display:block;font-size:17px}.empty p{font-size:13px;margin:6px 0 12px}.frame{position:relative;width:100%;max-width:var(--fit,100%);aspect-ratio:var(--ratio,1);isolation:isolate}.frame canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.frame #before{clip-path:inset(0 calc(100% - var(--split,0%)) 0 0)}.divider{position:absolute;top:0;bottom:0;left:var(--split,0%);width:2px;background:#fff;transform:translateX(-1px);box-shadow:0 0 10px #000a;pointer-events:none}.divider::after{content:"↔";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:31px;height:31px;border:1px solid #fff;background:#15181cd9;border-radius:50%;color:white;font-size:16px}.stamp{position:absolute;top:8px;padding:4px 7px;background:#101214df;color:#fff;border-radius:5px;font-size:10px;pointer-events:none;font-weight:700;text-transform:uppercase;letter-spacing:.08em}.stamp.left{left:8px}.stamp.right{right:8px}.compare{display:grid;gap:5px;padding:7px 10px 9px}.compare .row{justify-content:center}.compare label{color:var(--muted);font-size:12px;display:flex;gap:8px;align-items:center}.compare input{width:100%}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:7px}.between{justify-content:space-between}.actions .row{justify-content:space-between}button,.button,select{min-height:41px;padding:7px 11px;border:1px solid #414953;border-radius:8px;background:#252a30;color:var(--text);font:650 14px/1.2 system-ui,-apple-system,sans-serif;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;cursor:pointer}button:hover,.button:hover{border-color:var(--accent)}button[aria-pressed=true]{background:#3a3022;border-color:#b28548;color:#ffe0a5}button:disabled,select:disabled{opacity:.48;cursor:default}.primary,.button.primary{background:var(--accent);color:#20160a;border-color:var(--accent);font-weight:780}.clear{background:transparent}.sub{margin:0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}h2{margin:0;font-size:15px}fieldset{margin:0;padding:0;border:0;min-width:0}fieldset:disabled{opacity:.55}.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}.presets button{min-height:44px;padding:6px 5px}.group{margin-top:9px;display:grid;gap:10px}.slider{display:grid;grid-template-columns:1fr auto;gap:1px 10px;color:var(--text);font-size:14px;font-weight:550}.slider input{grid-column:1/-1;width:100%;margin:0;min-height:25px}.slider output{color:var(--accent);min-width:3ch;text-align:right;font:600 13px/1.45 ui-monospace,monospace}input[type=range]{accent-color:var(--accent);cursor:pointer}summary{font-weight:700;cursor:pointer;min-height:29px}summary::marker{color:var(--accent)}:is(button,.button,select,input,summary,a):focus-visible{outline:2px solid var(--blue);outline-offset:2px}.busy{color:var(--accent)}.error{color:#ffc0bb}#fileMeta{margin-top:7px}#result a{white-space:nowrap}.footer{color:#aeb5bf;font-size:12px;margin:10px 0 0}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(min-width:690px){main{padding-inline:max(20px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-right))}.layout{grid-template-columns:minmax(0,1.62fr) minmax(260px,1fr)}.card{padding:15px}.stage{min-height:265px}.intro{margin-bottom:18px}}
+</style>
+</head>
+<body>
+<main>
+ <header class="top"><div><a class="back" href="../">‹ Duo Lab</a><h1>Duo Darkroom</h1></div><span class="tag">On-device editing</span></header>
+ <p class="intro">Change the light and colour, not the people.</p>
+ <div class="layout">
+  <section class="panel" aria-label="Photo preview">
+   <div id="stage" class="stage">
+    <div id="empty" class="empty">
+     <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="24" cy="24" r="19"/><path d="M29 6 35 27m5-12L23 35m20-12L16 34m13 8L13 22m2 18-1-24m-8 8L29 14" stroke-linecap="round"/></svg>
+     <strong>Start with an original photo</strong><p>Pick from Photos or Files. Nothing gets uploaded.</p>
+     <button type="button" class="primary" id="chooseFirst">Open a photo</button>
+    </div>
+    <div id="frame" class="frame" hidden>
+     <canvas id="after" aria-label="Edited photo preview"></canvas><canvas id="before" aria-hidden="true"></canvas>
+     <div id="divider" class="divider" hidden></div><span id="beforeTag" class="stamp left" hidden>Original</span><span id="afterTag" class="stamp right">Edited</span>
+    </div>
+   </div>
+   <div class="compare" id="compare" hidden>
+    <div class="row"><button data-split="100" type="button">Before</button><button data-split="50" type="button">Split</button><button data-split="0" type="button">After</button></div>
+    <label for="split">Compare <input type="range" id="split" min="0" max="100" value="0" aria-label="Amount of original photo shown"></label>
+   </div>
+  </section>
+  <aside class="controls">
+   <section class="panel card actions">
+    <div class="row"><h2>Your photo</h2><button type="button" id="choose" class="clear">Open photo</button></div>
+    <input id="photo" type="file" accept="image/*,.heic,.heif" class="sr" aria-label="Choose an original photo" tabindex="-1">
+    <p class="sub" id="fileMeta">JPEG, PNG, or any photo your browser can open.</p>
+   </section>
+   <section class="panel card">
+    <div class="row between"><h2>Quick looks</h2><button class="clear" id="reset" type="button" disabled>Reset</button></div>
+    <fieldset id="presets" class="presets" disabled>
+     <legend class="sr">Photo presets</legend><button type="button" data-look="dark" aria-pressed="false">Dark &amp; Vibrant</button><button type="button" data-look="lift" aria-pressed="false">Lift Shadows</button><button type="button" data-look="warm" aria-pressed="false">Warm Glow</button><button type="button" data-look="mono" aria-pressed="false">Black &amp; White</button>
+    </fieldset>
+   </section>
+   <details id="fine" class="panel card"><summary>Fine adjustments</summary><fieldset id="adjust" class="group" disabled><legend class="sr">Light and colour adjustments</legend></fieldset></details>
+   <section class="panel card">
+    <h2>Save a copy</h2>
+    <div class="row" style="margin-top:8px"><select id="format" aria-label="Export format" disabled><option value="jpeg">JPG · high quality</option><option value="png">PNG · lossless</option></select><button type="button" id="export" class="primary" disabled>Prepare full-size photo</button></div>
+    <div id="result" class="row" hidden style="margin-top:8px"><button type="button" id="share" class="primary" hidden>Share / Save image</button><a id="download" class="button" download>Download copy</a></div>
+    <p class="sub" id="status" role="status" aria-live="polite" style="margin-top:7px">Exports keep the original pixel dimensions.</p>
+   </section>
+  </aside>
+ </div>
+ <p class="footer">The original stays untouched. Exports use standard colour and don’t carry over photo metadata such as location.</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), controls=[
+ ['exposure','Exposure',-100,100],['highlights','Highlights',-100,100],['shadows','Shadows',-100,100],
+ ['black','Black point',-100,100],['vibrance','Vibrance',-100,100],['warmth','Warmth',-100,100]
+];
+const empty=Object.fromEntries(controls.map(([k])=>[k,0]));
+const looks={dark:{exposure:-18,highlights:-24,shadows:-29,black:21,vibrance:27},
+ lift:{exposure:7,highlights:-9,shadows:38,black:-6,vibrance:10},
+ warm:{exposure:7,highlights:-18,shadows:12,vibrance:18,warmth:29},
+ mono:{exposure:1,highlights:-12,shadows:8,black:12,vibrance:-100}};
+const sliders={}, fine=matchMedia('(min-width:690px)');
+const before=$('before').getContext('2d',{willReadFrequently:true}),after=$('after').getContext('2d');
+let state={...empty},active='',source=null,photoURL='',outputURL='',outputFile=null,original=null,raf=0,busy=false,serial=0;
+const idle=()=>new Promise(resolve=>setTimeout(resolve,0));
+const clamp=(x,a=0,b=255)=>Math.max(a,Math.min(b,x));
+function say(text,type=''){$('status').textContent=text;$('status').className='sub '+type}
+function size(w,h){return w.toLocaleString('en-GB')+' × '+h.toLocaleString('en-GB')+' px'}
+function fit(){
+ if(!source)return;
+ const w=source.naturalWidth,h=source.naturalHeight;
+ $('frame').style.setProperty('--ratio',w+' / '+h);
+ $('frame').style.setProperty('--fit',Math.floor(Math.min(window.innerHeight*.59,fine.matches?680:490)*w/h)+'px');
+}
+function syncWide(){if(fine.matches)$('fine').open=true;fit()}
+syncWide();fine.addEventListener?.('change',syncWide);window.addEventListener('resize',fit);
+for(const [key,label,min,max] of controls){
+ const wrapper=document.createElement('label');wrapper.className='slider';wrapper.htmlFor='adj-'+key;
+ const text=document.createElement('span');text.textContent=label;
+ const out=document.createElement('output');out.htmlFor='adj-'+key;out.textContent='0';
+ const input=document.createElement('input');Object.assign(input,{type:'range',id:'adj-'+key,min,max,value:0});
+ input.addEventListener('input',()=>{state[key]=Number(input.value);active='';changed()});
+ sliders[key]={out,input};wrapper.append(text,out,input);$('adjust').append(wrapper);
+}
+function compare(n){
+ n=clamp(Number(n),0,100);$('split').value=n;
+ $('frame').style.setProperty('--split',n+'%');
+ $('divider').hidden=!n||n===100;$('beforeTag').hidden=n<17;$('afterTag').hidden=n>83;
+ for(const b of $('compare').querySelectorAll('button'))b.setAttribute('aria-pressed',String(Number(b.dataset.split)===n));
+}
+$('split').addEventListener('input',e=>compare(e.target.value));$('compare').addEventListener('click',e=>{const b=e.target.closest('[data-split]');if(b)compare(b.dataset.split)});
+let drag=null;
+$('frame').style.touchAction='pan-y pinch-zoom';
+$('frame').addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary||busy)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}});
+$('frame').addEventListener('pointermove',e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const x=Math.abs(e.clientX-drag.x),y=Math.abs(e.clientY-drag.y);
+ if(!drag.moved&&y>12&&y>x){drag=null;return}
+ if(!drag.moved&&x<12)return;
+ if(!drag.moved){drag.moved=true;try{$('frame').setPointerCapture(e.pointerId)}catch{}}
+ const r=$('frame').getBoundingClientRect();compare(Math.round((e.clientX-r.left)*100/r.width));
+});
+for(const evt of ['pointerup','pointercancel','lostpointercapture','pointerleave'])$('frame').addEventListener(evt,e=>{if(drag?.id===e.pointerId&&(evt!=='pointerleave'||!drag.moved))drag=null});
+function clearOutput(){
+ if(outputURL)URL.revokeObjectURL(outputURL);outputURL='';outputFile=null;
+ $('result').hidden=true;$('download').removeAttribute('href');
+}
+function enabled(){
+ for(const id of ['reset','presets','adjust','format','export'])$(id).disabled=!source||busy;
+ for(const id of ['choose','chooseFirst','photo'])$(id).disabled=busy;
+}
+function changed(){
+ for(const [key] of controls){const v=state[key],s=sliders[key];s.input.value=v;s.out.value=v>0?'+'+v:String(v)}
+ for(const b of $('presets').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.look===active));
+ clearOutput();if(source)say('Ready to export at '+size(source.naturalWidth,source.naturalHeight)+'.');
+ if(!raf)raf=requestAnimationFrame(()=>{raf=0;preview()});
+}
+$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-look]');if(!b||busy)return;active=b.dataset.look;state={...empty,...looks[active]};if(Number($('split').value)===100)compare(0);changed()});
+$('reset').addEventListener('click',()=>{state={...empty};active='';changed()});
+$('format').addEventListener('change',()=>{clearOutput();if(source)say('Ready to export at '+size(source.naturalWidth,source.naturalHeight)+'.')});
+function transform(settings){
+ const lut=new Float32Array(256),exp=2**(settings.exposure/87),black=settings.black*.22,warm=settings.warmth*.135,v=settings.vibrance/100;
+ for(let i=0;i<256;i++){
+   const n=i/255, center=n*(1-n);
+   const lift=settings.shadows*1.38*center*(1-n)*(1-n);
+   const high=settings.highlights*1.25*center*n*n;
+   const linear=n<=.04045?n/12.92:((n+.055)/1.055)**2.4, adj=linear*exp;
+   const exposed=(adj<=.0031308?adj*12.92:1.055*adj**(1/2.4)-.055)*255;
+   lut[i]=clamp(exposed+lift+high-black*(1-n)**2);
+ }
+ return data=>{
+   for(let i=0;i<data.length;i+=4){
+     if(!data[i+3])continue;
+     let r=lut[data[i]],g=lut[data[i+1]],b=lut[data[i+2]];
+     const l=.2126*r+.7152*g+.0722*b,sat=(Math.max(r,g,b)-Math.min(r,g,b))/255;
+     const gain=v>=0?1+v*(1-sat)*.88:1+v;
+     const tinted=warm*(.36+.64*Math.min(1,4*(l/255)*(1-l/255)));
+     data[i]=l+(r-l)*gain+tinted;data[i+1]=l+(g-l)*gain+tinted*.16;data[i+2]=l+(b-l)*gain-tinted;
+   }
+   return data;
+ };
+}
+const adjusted=()=>controls.some(([k])=>state[k]!==0);
+function preview(){
+ if(!original||!after)return;
+ if(!adjusted()){after.putImageData(original,0,0);return}
+ const pixels=new ImageData(new Uint8ClampedArray(original.data),original.width,original.height);
+ transform(state)(pixels.data);after.putImageData(pixels,0,0);
+}
+for(const id of ['choose','chooseFirst'])$(id).addEventListener('click',()=>$('photo').click());
+$('photo').addEventListener('change',e=>{const file=e.target.files?.[0];e.target.value='';if(file)openPhoto(file)});
+$('stage').addEventListener('dragover',e=>{if(!busy){e.preventDefault();$('stage').classList.add('drag')}});
+$('stage').addEventListener('dragleave',()=>$('stage').classList.remove('drag'));
+$('stage').addEventListener('drop',e=>{e.preventDefault();$('stage').classList.remove('drag');if(!busy&&e.dataTransfer.files[0])openPhoto(e.dataTransfer.files[0])});
+async function openPhoto(file){
+ const token=++serial,url=URL.createObjectURL(file),img=new Image();
+ busy=true;enabled();say('Opening photo…','busy');
+ try{
+   await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url});
+   if(token!==serial){URL.revokeObjectURL(url);return}
+   const w=img.naturalWidth,h=img.naturalHeight;if(!w||!h||!before||!after)throw Error('No image data');
+   const factor=Math.min(1,1280/Math.max(w,h)),pw=Math.max(1,Math.round(w*factor)),ph=Math.max(1,Math.round(h*factor));
+   for(const id of ['before','after']){const c=$(id);c.width=pw;c.height=ph}
+   before.drawImage(img,0,0,pw,ph);original=before.getImageData(0,0,pw,ph);
+   if(photoURL)URL.revokeObjectURL(photoURL);
+   photoURL=url;source=img;source.filename=file.name;source.format=file.type;
+   active='';state={...empty};fit();$('frame').hidden=false;$('empty').hidden=true;$('compare').hidden=false;
+   $('fileMeta').textContent=size(w,h)+' · '+(w*h/1000000).toLocaleString('en-GB',{maximumFractionDigits:1})+' MP';
+   compare(fine.matches?50:0);changed();
+ }catch{URL.revokeObjectURL(url);say('This photo couldn’t be opened. Try saving it as JPG or PNG and opening that copy.','error')}
+ finally{if(token===serial){busy=false;enabled()}}
+}
+const crcTable=Uint32Array.from({length:256},(_,i)=>{for(let j=0;j<8;j++)i=(i>>>1)^((i&1)?0xedb88320:0);return i>>>0});
+function chunk(type,data){
+ const b=new Uint8Array(12+data.length),v=new DataView(b.buffer);v.setUint32(0,data.length);
+ for(let i=0;i<4;i++)b[4+i]=type.charCodeAt(i);
+ b.set(data,8);let crc=0xffffffff;
+ for(let i=4;i<8+data.length;i++)crc=(crc>>>8)^crcTable[(crc^b[i])&255];
+ v.setUint32(8+data.length,(crc^0xffffffff)>>>0);return b;
+}
+function tile(w,h){
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)throw Error('Canvas unavailable');return {canvas,ctx};
+}
+async function encodePNG(img,filter,progress){
+ if(typeof CompressionStream!=='function')return encodeNative(img,filter,'png',progress);
+ const w=img.naturalWidth,h=img.naturalHeight,rows=Math.max(1,Math.min(96,Math.floor(380000/w)));
+ const {canvas,ctx}=tile(w,Math.min(rows,h));
+ const he=new Uint8Array(13),hv=new DataView(he.buffer);hv.setUint32(0,w);hv.setUint32(4,h);he[8]=8;he[9]=6;
+ const parts=[new Uint8Array([137,80,78,71,13,10,26,10]),chunk('IHDR',he),chunk('sRGB',new Uint8Array([0]))];
+ const zip=new CompressionStream('deflate'),writer=zip.writable.getWriter(),reader=zip.readable.getReader();
+ const collect=(async()=>{for(;;){const {value,done}=await reader.read();if(done)break;parts.push(chunk('IDAT',value))}})();
+ collect.catch(()=>{});
+ try{
+   for(let y=0;y<h;y+=rows){
+     const k=Math.min(rows,h-y),stride=w*4;
+     ctx.clearRect(0,0,w,k);ctx.drawImage(img,0,y,w,k,0,0,w,k);
+     const pix=ctx.getImageData(0,0,w,k).data;if(filter)filter(pix);
+     const scan=new Uint8Array(k*(stride+1));
+     for(let row=0;row<k;row++){
+       const pos=row*(stride+1),src=row*stride;scan[pos]=1;
+       for(let x=0;x<stride;x++)scan[pos+1+x]=pix[src+x]-(x>=4?pix[src+x-4]:0);
+     }
+     await writer.write(scan);progress((y+k)/h);
+     if(y% (rows*5)===0)await idle();
+   }
+   await writer.close();await collect;parts.push(chunk('IEND',new Uint8Array()));
+   return new Blob(parts,{type:'image/png'});
+ }catch(err){await writer.abort(err).catch(()=>{});await collect.catch(()=>{});throw err}
+ finally{canvas.width=1;canvas.height=1}
+}
+async function encodeNative(img,filter,format,progress){
+ const w=img.naturalWidth,h=img.naturalHeight;
+ const {canvas,ctx}=tile(w,h);
+ try{
+   if(format==='jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h)}
+   ctx.drawImage(img,0,0,w,h);
+   if(filter){
+     const rows=Math.max(1,Math.min(192,Math.floor(600000/w)));
+     for(let y=0;y<h;y+=rows){
+       const pix=ctx.getImageData(0,y,w,Math.min(rows,h-y));filter(pix.data);ctx.putImageData(pix,0,y);
+       progress(Math.min(.97,(y+rows)/h));if(y%(rows*6)===0)await idle();
+     }
+   }else ctx.getImageData(0,0,1,1);
+   const mime='image/'+format,blob=await new Promise((resolve,reject)=>canvas.toBlob(x=>x?resolve(x):reject(Error('Browser canvas limit')),mime,.96));
+   if(blob.type!==mime)throw Error('Export format unavailable');
+   const bytes=new DataView(await blob.slice(0,1048576).arrayBuffer()),length=bytes.byteLength;
+   let ew,eh;
+   if(format==='png'&&length>=24){ew=bytes.getUint32(16);eh=bytes.getUint32(20)}
+   if(format==='jpeg'){
+     for(let p=2;p+8<length&&bytes.getUint8(p)===255;){
+       const mark=bytes.getUint8(p+1),len=bytes.getUint16(p+2);
+       if([192,193,194,195,197,198,199,201,202,203,205,206,207].includes(mark)){eh=bytes.getUint16(p+5);ew=bytes.getUint16(p+7);break}
+       if(len<2||mark===218)break;p+=len+2;
+     }
+   }
+   if(ew!==w||eh!==h)throw Error('Could not verify original dimensions');
+   return blob;
+ }finally{canvas.width=1;canvas.height=1}
+}
+$('export').addEventListener('click',async()=>{
+ if(!source||busy)return;
+ const img=source, filter=adjusted()?transform(state):null;
+ const wanted=$('format').value;let format=wanted;
+ busy=true;enabled();clearOutput();say('Preparing a full-size copy…','busy');
+ let last=-1;
+ const progress=n=>{const p=Math.floor(n*10)*10;if(p!==last){last=p;say('Preparing full-size '+format.toUpperCase()+'… '+p+'%','busy')}};
+ try{
+   await idle();
+   let blob;
+   if(format==='jpeg'){
+     try{blob=await encodeNative(img,filter,'jpeg',progress)}
+     catch{format='png';last=-1;await idle();blob=await encodePNG(img,filter,progress)}
+   }else blob=await encodePNG(img,filter,progress);
+   const base=(img.filename||'Photo').replace(/\.[^.]+$/,'').slice(0,140)||'Photo';
+   const name=base+' - Duo Darkroom.'+(format==='jpeg'?'jpg':'png');
+   outputFile=new File([blob],name,{type:blob.type});outputURL=URL.createObjectURL(outputFile);
+   $('download').href=outputURL;$('download').download=name;$('result').hidden=false;
+   let can=false;try{can=!!navigator.canShare?.({files:[outputFile]})}catch{}
+   $('share').hidden=!can;
+   say((format!==wanted?'Ready as PNG to keep full size. ':'Ready: ')+size(img.naturalWidth,img.naturalHeight)+'.');
+ }catch{say('This device couldn’t prepare the photo at its original size. No smaller copy was made.','error')}
+ finally{busy=false;enabled()}
+});
+$('share').addEventListener('click',async()=>{
+ if(!outputFile)return;
+ try{await navigator.share({files:[outputFile]})}catch(e){if(e.name!=='AbortError')say('Sharing didn’t open. Use Download copy instead.','error')}
+});
+compare(0);enabled();
+</script>
+</body>
+</html>
