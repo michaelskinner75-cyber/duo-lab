@@ -285,8 +285,114 @@ body.nb-immersive main>header,body.nb-immersive main>footer,body.nb-immersive #w
  #notebook #nbOpened .nb-tabs button{min-height:37px;padding:6px 5px}
 }
 
+
+/* Notebook cover materials, elastic closure and neutral writing paper. */
+#nbClosed{--elastic-edge:max(33px,calc(env(safe-area-inset-right) + 16px));background:#101114}
+#notebook #nbClosed .nb-cover{
+ color:#f4f1ea;padding-inline:max(50px,env(safe-area-inset-left)) max(71px,env(safe-area-inset-right));
+ background:linear-gradient(90deg,#0007 0,transparent 12%,transparent 85%,#0006 100%),radial-gradient(ellipse at 40% 28%,#32353b 0,#1d1e22 48%,#111216 88%);
+}
+#notebook #nbClosed .nb-cover:before{
+ width:29px;z-index:0;background:linear-gradient(90deg,#08090b,#2b2d31 49%,#1a1c20 79%,#0e0f12);border-right:1px solid #ffffff14;box-shadow:4px 0 11px #0006
+}
+#notebook #nbClosed .nb-cover:after{
+ inset:0;width:auto;height:auto;border:0;border-radius:0;z-index:0;pointer-events:none;opacity:.26;box-shadow:none;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+ mix-blend-mode:soft-light
+}
+#notebook #nbClosed .nb-cover-frame{
+ z-index:1;inset:calc(16px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(35px,env(safe-area-inset-left));
+ border:1px solid #ffffff18;outline:1px dashed #afabb246;outline-offset:-7px;border-radius:12px;
+ box-shadow:inset 0 0 0 2px #0003,0 1px 1px #0007
+}
+#notebook #nbClosed .nb-cover :is(.nb-cover-mark,strong){position:relative;z-index:1}
+#notebook #nbClosed .nb-cover-mark{color:#b8c7df;text-shadow:0 2px 3px #000;margin-bottom:5px;line-height:1}
+#notebook #nbClosed .nb-cover-mark svg{display:block;width:clamp(35px,11vw,54px);height:auto;filter:drop-shadow(0 2px 2px #0008)}
+#notebook #nbClosed .nb-cover strong{font-weight:600;letter-spacing:1.2px;text-shadow:0 2px 3px #000,0 -1px 0 #ffffff20}
+#notebook #nbClosed .nb-cover small{position:absolute;z-index:1;bottom:calc(39px + env(safe-area-inset-bottom));left:48px;right:66px;color:#c0c0c6;letter-spacing:1px;font-size:clamp(10px,2.8vw,12px);line-height:1.45}
+#nbElasticArt{position:absolute;right:calc(var(--elastic-edge) - 34px);top:0;width:112px;height:100%;pointer-events:none;overflow:visible;z-index:2}
+#nbElasticArt path,#nbElasticArt use{fill:none;vector-effect:non-scaling-stroke}
+#nbElasticArt .nb-elastic-shadow{stroke:#04080f;stroke-width:16;opacity:.9;transform:translate(2px,.2px)}
+#nbElasticArt .nb-elastic-band{stroke:url(#nbElasticBlue);stroke-width:12}
+#nbElasticArt .nb-elastic-thread{stroke:#a2ceff;stroke-width:1;stroke-dasharray:1 2;opacity:.72}
+#notebook #nbElasticGrip{
+ position:absolute;z-index:3;inset:0 calc(var(--elastic-edge) - 21px) 0 auto;width:42px;touch-action:none;user-select:none;
+ -webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+ cursor:grab;background:transparent;border:0;padding:0;border-radius:5px;transform:none
+}
+#notebook #nbElasticGrip:active{cursor:grabbing}
+#notebook #nbElasticGrip:focus-visible{outline:2px solid #9cc9ff;outline-offset:-2px}
+#notebook #nbOpened #nbNotes{
+ background-color:#fff;
+ background-image:var(--folio-rings),linear-gradient(90deg,#d4d8df,#fff 39px);
+}
+#notebook #nbOpened #nbNotes .nb-paper{background:#fff;color:#17243a}
+#notebook #nbOpened #nbNotes .nb-paper:before{border-color:#ca465155}
+#notebook #nbOpened #nbNotes .nb-paper input{border-bottom-color:#c5d1df;color:#17243a}
+#notebook #nbOpened #nbNotes .nb-paper :is(label,.nb-meta){color:#4b5c72}
+#notebook #nbOpened #nbNotes .nb-paper textarea{
+ --nb-rule:30px;color:#17243a;background-color:#fff;
+ line-height:var(--nb-rule);
+ background-image:repeating-linear-gradient(to bottom,#fff 0, #fff calc(var(--nb-rule) - 1px),#d4e1ef calc(var(--nb-rule) - 1px),#d4e1ef var(--nb-rule));
+ background-attachment:local;caret-color:#184f92;
+}
+#notebook #nbOpened #nbNotes .nb-paper textarea::placeholder{color:#66758a}
+@media(max-width:540px){#notebook #nbOpened #nbNotes{background-image:var(--folio-rings),linear-gradient(90deg,#d4d8df,#fff 28px)}}
+
 </style></head><body class="nb-immersive"><div id="notebook" class="tool">
-<div id="nbClosed"><button id="nbOpen" class="nb-cover" aria-label="Open my notebook"><span class="nb-cover-frame" aria-hidden="true"></span><span class="nb-cover-mark">✒</span><strong>Michael’s<br>Notebook</strong><small class="nb-credit">App development By Michael Skinner</small></button></div>
+<div id="nbClosed"><button id="nbOpen" class="nb-cover" aria-label="Open my notebook"><span class="nb-cover-frame" aria-hidden="true"></span><span class="nb-cover-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M20 3 31 17 26 27H14L9 17 20 3Zm0 0v14m-6 10v7h12v-7M17 38h6"/><circle cx="20" cy="19" r="1.7"/></svg></span><strong>Michael’s<br>Notebook</strong><small class="nb-credit">App development By Michael Skinner</small></button><svg id="nbElasticArt" viewBox="0 0 112 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+<defs><linearGradient id="nbElasticBlue" x1="0" x2="1" y1="0" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="translate(67 0) scale(22 1)"><stop stop-color="#123469"/><stop offset=".44" stop-color="#529aef"/><stop offset=".67" stop-color="#3575cc"/><stop offset="1" stop-color="#0c2c61"/></linearGradient><path id="nbElasticCurve" d="M78 0L78 100"/></defs>
+<use href="#nbElasticCurve" class="nb-elastic-shadow"/><use href="#nbElasticCurve" class="nb-elastic-band"/><use href="#nbElasticCurve" class="nb-elastic-thread"/>
+</svg><button type="button" id="nbElasticGrip" aria-label="Pull and release the blue elastic strap"></button></div><script>
+(() => {
+ const grip=document.getElementById('nbElasticGrip'), curve=document.getElementById('nbElasticCurve');
+ const gradient=document.getElementById('nbElasticBlue'), closed=document.getElementById('nbClosed');
+ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+ let pointer=null, origin=0, offset=0, anchor=50, bounds, frame=0;
+ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+ const set=(bend,y)=>{
+   offset=bend;anchor=y;
+   const x=78+bend;
+   curve.setAttribute('d',bend===0?'M78 0L78 100':`M78 0C78 ${y*.65} ${x} ${y*.70} ${x} ${y}C${x} ${y+(100-y)*.30} 78 ${y+(100-y)*.35} 78 100`);
+   gradient.setAttribute('gradientTransform',`translate(${Math.min(67,x-8)} 0) scale(${22+Math.abs(bend)} 1)`);
+ };
+ const stop=()=>{cancelAnimationFrame(frame);frame=0};
+ function spring(){
+   stop();
+   if(reduce.matches||closed.hidden||Math.abs(offset)<.3){set(0,50);return}
+   const from=offset,y=anchor,start=performance.now();
+   const animate=now=>{
+     const ms=now-start;
+     if(closed.hidden||ms>=550){frame=0;set(0,50);return}
+     set(from*Math.exp(-ms/109)*Math.cos(ms/49),y);frame=requestAnimationFrame(animate);
+   };
+   frame=requestAnimationFrame(animate);
+ }
+ grip.addEventListener('pointerdown',e=>{
+   if(pointer!==null||e.button!==0)return;
+   stop();pointer=e.pointerId;origin=e.clientX-offset;bounds=closed.getBoundingClientRect();grip.setPointerCapture(pointer);
+   set(offset,clamp((e.clientY-bounds.top)/bounds.height*100,10,90));
+ });
+ grip.addEventListener('pointermove',e=>{
+   if(e.pointerId!==pointer)return;
+   const raw=e.clientX-origin, cap=raw<0?65:26;
+   set(raw/(1+Math.abs(raw)/cap),clamp((e.clientY-bounds.top)/bounds.height*100,10,90));
+ });
+ const release=e=>{
+   if(e.pointerId!==pointer)return;
+   pointer=null;
+   if(e.type==='pointerup'&&Math.abs(offset)<2&&!reduce.matches)set(-9,anchor);
+   spring();
+ };
+ grip.addEventListener('pointerup',release);
+ grip.addEventListener('pointercancel',release);
+ grip.addEventListener('lostpointercapture',release);
+ grip.addEventListener('click',e=>{if(e.detail===0&&pointer===null&&!reduce.matches){set(-22,50);spring()}});
+ new MutationObserver(()=>{
+   if(closed.hidden){pointer=null;stop();set(0,50)}
+ }).observe(closed,{attributes:true,attributeFilter:['hidden']});
+})();
+</script>
 <div id="nbOpened" hidden><section id="nbSettings" hidden><div class="folio-settings-inner"><h2>Settings</h2><div class="bar nb-toolbar"><button id="nbClose">Show cover</button><button id="nbExport">Export notebook</button></div><details id="nbCloud" style="color:#392e23;margin:10px 0;padding:12px;border:1px solid currentColor;border-radius:10px"><summary style="cursor:pointer;font-weight:bold">☁ Google Sheets backup</summary><p id="nbCloudStatus" style="color:#392e23;font-weight:600" role="status" aria-live="polite">Not connected</p><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="nbCloudSave">Back up now</button><button type="button" id="nbCloudLoad">Restore latest backup</button><button type="button" id="nbCloudDownload">Download backup file</button><button type="button" id="nbCloudImport">Restore backup file</button><a id="nbCloudDownloadLink" hidden>Download backup file manually</a><input id="nbCloudFile" type="file" accept=".json,.txt,application/json,text/plain" hidden></div><label style="display:block;margin-top:12px"><input type="checkbox" id="nbCloudAuto"> Automatically back up changes</label><details style="margin-top:10px"><summary>Connection setup</summary><p>The notebook already knows your Google Sheets web app URL. On a new device, enter only your private backup key and select Connect and test.</p><details><summary>Advanced: create or redeploy the Google Sheets connection</summary><p>Open your existing <a href="https://docs.google.com/spreadsheets/d/1il2njv31OGY8bFQ-lcqsaVBdLuQqYdhPgE8fl4as-Us/edit" target="_blank" rel="noopener">Notebook Backup spreadsheet</a>, then open Extensions → Apps Script and paste the <a href="https://github.com/michaelskinner75-cyber/duo-lab/blob/main/notebook-backup.gs" target="_blank" rel="noopener">backup script</a>. Run setup, copy the backup key from the execution log, then deploy as a web app (execute as Me, access Anyone). The key is required for every request. Keep it private.</p></details><label style="display:block">Web app URL<input id="nbCloudUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" style="width:100%;box-sizing:border-box"></label><label style="display:block">Backup key<input id="nbCloudKey" type="password" autocomplete="off" style="width:100%;box-sizing:border-box"></label><button type="button" id="nbCloudCopyUrl">Copy web app URL</button><button type="button" id="nbCloudCopyKey">Copy Backup Key</button><button type="button" id="nbCloudConnect">Connect and test</button><button type="button" id="nbCloudDisconnect">Disconnect</button></details><small>Backups include reminders, notes, calendar events, planner tasks, timesheets, cleaning checklists and your encrypted password vault. A four-digit PIN provides limited protection against offline guessing; keep the spreadsheet and backup key private. Your data stays on this device too. Restore replaces this device's notebook after confirmation; it does not automatically merge devices.</small></details></div></section>
 <nav class="nb-tabs" aria-label="Notebook sections"><button data-section="reminders" aria-pressed="true">Reminders</button><button data-section="notes" aria-pressed="false">Notes</button><button data-section="calendar" aria-pressed="false">Calendar</button><button data-section="timesheet" aria-pressed="false">Timesheet</button><button data-section="cleaning" aria-pressed="false">Cleaning</button><button data-section="passwords" aria-pressed="false">🔒 Passwords</button><button data-section="settings" aria-pressed="false">Settings</button></nav><div id="nbNotes" class="nb-book"><aside class="nb-index"><h3>Contents</h3><div class="nb-actions"><button id="nbNew">＋ New page</button></div><div id="nbPages" class="nb-page-list" aria-label="Notebook pages"></div></aside>
 <div class="nb-paper"><label for="nbTitle">Page title</label><input id="nbTitle" type="text" maxlength="120" placeholder="Untitled page"><div class="nb-meta"><span id="nbDate"></span><span id="nbCount"></span></div><label for="nbText">Notes</label><textarea id="nbText" placeholder="Start writing here…"></textarea><div class="nb-meta"><span id="nbSaved" role="status" aria-live="polite">Saved on this device</span><span id="nbPosition"></span></div><div class="nb-actions"><button id="nbPrev">← Previous</button><button id="nbNext">Next →</button><button id="nbDelete">Delete page</button></div></div></div><section id="nbPlanner" hidden><div class="nb-plan-bar"><button id="planPrev" aria-label="Previous period">←</button><strong id="planHeading"></strong><button id="planNext" aria-label="Next period">→</button><button id="planToday">Today</button><input type="date" id="planDate" aria-label="Choose date"></div><div id="planContent"></div><p id="planStatus" role="status" class="nb-footer">Saved locally</p></section><section id="nbCleaning" hidden><div class="clean-inner"><h2>Cleaning schedule</h2><p>Open a room to add and tick off cleaning tasks. Use Clear room to reset that room’s tick boxes without deleting tasks, or reset the whole checklist when every room is clean.</p><div class="clean-summary"><strong id="cleanCount" aria-live="polite"></strong><progress id="cleanProgress" aria-label="Cleaning progress" max="7" value="0"></progress><p id="cleanTaskTotal" class="clean-task-total"></p><p id="cleanComplete" hidden>All rooms clean! Ready to start a fresh round.</p></div><div class="clean-order-bar"><span id="cleanOrderHint" hidden>Use the arrows to move rooms.</span><button type="button" id="cleanOrder" aria-pressed="false">↕ Reorder rooms</button></div><div id="cleanRooms"></div><form id="cleanForm" class="clean-form"><input id="cleanName" type="text" maxlength="100" required placeholder="Add another room" aria-label="New room name"><button type="submit" class="clean-main">＋ Add room</button></form><button type="button" id="cleanReset" class="clean-main clean-reset" disabled>Reset all rooms</button><p id="cleanStatus" class="clean-status" role="status">Saved on this device</p></div></section><section id="nbVault" hidden><div class="vault-wrap"><h2>🔒 Password vault</h2><p id="vaultStatus" role="status" aria-live="polite"></p><form id="vaultUnlock"><label><span id="vaultMasterLabel">Four-digit PIN</span><input id="vaultMaster" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required></label><label id="vaultConfirmLabel">Confirm PIN<input id="vaultConfirm" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" autocapitalize="none" spellcheck="false"></label><button id="vaultUnlockButton" type="submit">Create vault</button></form><div id="vaultOpen" hidden><div class="vault-actions"><button id="vaultLock" type="button">Lock vault</button><button id="vaultAdd" type="button">＋ Add login</button></div><label>Search logins<input id="vaultSearch" type="search" autocomplete="off" placeholder="Search website or username"></label><form id="vaultEntry" hidden><label>Website / app name<input id="vaultName" type="text" maxlength="200" autocomplete="off" required></label><label>Username / email<input id="vaultUser" type="text" maxlength="500" autocomplete="off" autocapitalize="none" spellcheck="false"></label><label>Password<input id="vaultPassword" type="password" maxlength="2000" autocomplete="off" autocapitalize="none" spellcheck="false" required></label><div class="vault-actions"><button id="vaultToggle" type="button">Show password</button><button type="submit">Save login</button><button id="vaultCancel" type="button">Cancel</button></div></form><div id="vaultList"></div></div><div class="vault-actions"><button id="vaultCloudBackup" type="button">Back up to Google Sheets now</button><button id="vaultExport" type="button">Save / share encrypted vault</button><button id="vaultImport" type="button">Import encrypted vault</button><input id="vaultFile" type="file" accept=".json,.txt,application/json,text/plain" hidden></div><div id="vaultFileOptions" hidden><p id="vaultFileStatus" role="status" aria-live="polite"></p><a id="vaultDownloadLink" download="Michaels-encrypted-vault.json">Download encrypted file manually</a><p class="vault-muted">On iPhone, choose Save to Files in the share menu, or tap the download link. You need the original PIN to unlock the saved file.</p></div><details class="vault-help"><summary>Security information</summary><p class="vault-muted">A four-digit PIN offers limited protection: someone with a copy of the encrypted vault could try all 10,000 combinations. Use a dedicated password manager for important accounts. Google Sheets and JSON backups contain only encrypted vault data; text exports exclude it. There is no PIN recovery. The vault locks when you leave this section, switch apps, close the cover or after two minutes of inactivity. Copied passwords may remain on the clipboard.</p></details></div></section><section id="nbReminders" hidden><div class="rem-wrap"><div class="rem-head"><h2>Reminders</h2><button id="remAdd" type="button">＋ Add task</button></div><div id="remCounts" class="rem-counts" role="status"></div><form id="remForm" hidden><label>Task<input id="remTitle" type="text" maxlength="300" required placeholder="What needs done?"></label><div class="rem-dates"><label>Scheduled date<input id="remDate" type="date"></label><label>Time (optional)<input id="remTime" type="time"></label></div><label class="rem-flag-label"><input id="remFlag" type="checkbox"> ⚑ High importance</label><div class="rem-actions"><button type="submit" id="remSave">Save task</button><button id="remCancel" type="button">Cancel</button></div></form><div class="rem-filters" role="group" aria-label="Filter reminders"><button type="button" data-rem-filter="all" aria-pressed="true">All</button><button type="button" data-rem-filter="today" aria-pressed="false">Today / overdue</button><button type="button" data-rem-filter="flagged" aria-pressed="false">Flagged</button><button type="button" data-rem-filter="done" aria-pressed="false">Completed</button></div><div id="remList"></div><p id="remStatus" role="status"></p></div></section></div></div>
