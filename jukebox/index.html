@@ -489,15 +489,24 @@ async function prepareAudio(){
 // phone. Recover only the built-in player, only for an explicit Play request.
 const missingPlaybackDevice=e=>e?.status===404;
 const playbackDelay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function transferBrowserDevice(id){
- await api('/me/player','PUT',{device_ids:[id],play:false});
- for(let i=0;i<3;i++){
-  await playbackDelay(350);
+// A ready SDK event can arrive before Spotify Connect has published the device.
+// Only after a failed explicit play, allow registration time and look for the
+// exact SDK ID in this account's device list. Do not use a lookalike or speaker.
+async function waitForBrowserDevice(id,{active=false}={}){
+ const delays=active?[250,500,850]:[0,500,900,1300,1700];
+ let registered=false;
+ for(const delay of delays){
+  if(delay)await playbackDelay(delay);
+  if(!localMode||sdkId!==id||document.hidden)return {registered,active:false,changed:true};
   const info=await api('/me/player/devices');
-  if(info?.devices?.some(d=>d.id===id&&d.is_active&&!d.is_restricted))return;
+  const found=info?.devices?.find(d=>d.id===id&&!d.is_restricted);
+  if(found)registered=true;
+  if(found&&(!active||found.is_active))return {registered:true,active:!!found.is_active,changed:false};
  }
+ return {registered,active:false,changed:false}
 }
 async function startBrowserPlayback(body){
+ let registered=false;
  for(let attempt=0;attempt<2;attempt++){
   if(!localMode)throw Error('Playback device changed. Choose the song again.');
   if(!sdk||!sdkId)await prepareAudio();
@@ -505,15 +514,30 @@ async function startBrowserPlayback(body){
   const id=sdkId;deviceId=id;
   const send=()=>api('/me/player/play?device_id='+encodeURIComponent(id),'PUT',body);
   try{await send();return}catch(e){if(!missingPlaybackDevice(e))throw e}
-  msg('Reconnecting the built-in Spotify player…');
-  try{
-   await transferBrowserDevice(id);
-   if(!localMode||sdkId!==id){const e=Error('Player device changed during reconnect');e.status=404;throw e}
-   await send();return
-  }catch(e){if(!missingPlaybackDevice(e))throw e}
-  if(attempt===0){disconnectSDK();await loadSDK();if(sdk&&sdkId){await sdk.activateElement();deviceId=sdkId}}
+  msg('Waiting for Spotify to register the built-in player…');
+  const presence=await waitForBrowserDevice(id);registered=presence.registered;
+  if(!document.hidden&&!presence.changed&&localMode&&sdkId===id){
+   // An explicit device can start without a prior transfer. If it appeared a
+   // moment after the ready event (or is omitted from the list), retry once.
+   try{await send();return}catch(e){if(!missingPlaybackDevice(e))throw e}
+   if(presence.registered){
+    try{
+     await api('/me/player','PUT',{device_ids:[id],play:false});
+     const transferred=await waitForBrowserDevice(id,{active:true});
+     if(!transferred.changed&&localMode&&sdkId===id){await send();return}
+    }catch(e){if(!missingPlaybackDevice(e))throw e}
+   }
+  }
+  if(document.hidden||!localMode)throw Error('Playback was interrupted. Return to the player and tap the song again.');
+  if(attempt===0){
+   msg('Reconnecting the built-in Spotify player…');
+   disconnectSDK();await loadSDK();if(sdk&&sdkId){await sdk.activateElement();deviceId=sdkId}
+  }
  }
- throw Error('Could not reconnect the built-in Spotify player. Tap the song again in this app.');
+ const unavailable=registered?'Spotify lists the built-in player but refuses playback.':'Spotify has not registered the built-in player.';
+ // Clear a failed local connection so another tap can establish a fresh one.
+ disconnectSDK();
+ throw Error(unavailable+' Tap the song again to retry audio here.');
 }
 async function enableAudio(){if(!connected()){setTab('settings');return}if(!hasStreaming()){await signin();return}if(!sdk||!sdkId){await loadSDK();$('audioStatus').textContent='Ready. Tap Play on this device again to activate audio.';return}await sdk.activateElement();deviceId=sdkId;localMode=true;if(state?.device?.id===sdkId){$('audioStatus').textContent='Juke Box ready. Choose a song or press Play.';return}if(state?.item&&state.is_playing){await api('/me/player','PUT',{device_ids:[sdkId],play:true});msg('Playback transferred to your Juke Box.')}else{$('audioStatus').textContent='Juke Box ready. Choose a song.';view('Choose a song to play.')}}
 
