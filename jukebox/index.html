@@ -303,6 +303,43 @@ body.duo-fill #classicPlayer{padding:0}body.duo-fill .classic-case{border-radius
 #expandedStatus{font-size:clamp(11px,1.8vw,15px);color:#d2e0e9;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 @media(max-height:480px){#largePlayer{padding:5px}.expanded-deck{padding:8px;gap:5px}.expanded-screen{padding:7px;gap:4px}.expanded-controls{padding:4px;gap:6px}.expanded-controls button{min-height:42px}.expanded-art{width:min(100%,29dvh,250px)}#expandedBack{min-height:32px}}
 @media(prefers-reduced-motion:reduce){.expanded-deck{animation:none}}
+
+/* YouTube music video library — standalone from the Spotify transport. */
+#videoPanel{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;min-height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#111a22;color:#f2f5f8;color-scheme:dark;overflow:hidden}
+.video-header{display:flex;align-items:center;gap:12px;flex:none;padding:clamp(9px,2.5vw,18px);border-bottom:1px solid #34414c;background:#1b2934}
+.video-header h1{font-size:clamp(19px,3.5vw,31px);line-height:1.1;flex:1}
+#videoBack{background:#2e4051;border:1px solid #597286;min-height:38px;padding:7px 11px;white-space:nowrap}
+.video-header-mark{color:#ff6666;font-size:clamp(17px,3vw,24px)}
+.video-scroll{overflow:auto;overscroll-behavior:contain;flex:1;min-height:0;padding:clamp(10px,3vw,24px);width:min(100%,1120px);margin:auto}
+.video-search-area{display:grid;gap:9px;margin-bottom:16px}
+.video-form{display:flex;gap:7px;align-items:stretch}
+.video-form input{flex:1;min-width:0;border:1px solid #536979;border-radius:10px;background:#0c151d;color:#f2f5f8;padding:10px 12px;font-size:16px}
+.video-form button,.video-action{background:#e9f1f5;color:#153040;border:0;border-radius:9px;white-space:nowrap;font-weight:750;padding:8px 12px;min-height:41px}
+.video-secondary{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.video-secondary button,.video-secondary a{min-height:32px;background:transparent;color:#c6e1f3;border:1px solid #4e677c;border-radius:8px;padding:5px 9px;cursor:pointer;text-decoration:none;font-size:12px;font-weight:650}
+#videoStatus{color:#bfced7;font-size:12px;line-height:1.45;min-height:1.5em}
+#videoNow{border:1px solid #41566a;border-radius:14px;background:#1c2b37;overflow:hidden;margin-bottom:17px}
+#videoFrameWrap{width:100%;aspect-ratio:16/9;min-height:200px;max-height:66dvh;display:grid;place-items:center;background:#000}
+#videoFrameWrap iframe{display:block;width:100%;height:100%;border:0;min-height:200px}
+.video-now-meta{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px}
+.video-now-text{flex:1;min-width:0}.video-now-text h2{font-size:clamp(16px,2.5vw,22px);overflow-wrap:anywhere}.video-now-text p{font-size:12px;color:#b5c9d7;margin-top:3px}
+.video-now-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.video-now-actions button,.video-now-actions a{font-size:12px;text-decoration:none;display:inline-flex;align-items:center;background:#304758;color:#edf6fc;border:1px solid #597488;border-radius:8px;padding:8px 10px;min-height:37px;font-weight:700}
+.video-now-actions #videoExternal{background:#b92432;border-color:#d64550}
+.video-tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}
+.video-tabs button{border:0;border-radius:20px;background:#2a3a49;color:#cbdce9;min-height:36px;padding:7px 13px;font-size:13px}
+.video-tabs button[aria-pressed=true]{background:#ccedf2;color:#183e49}
+#videoGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:12px;align-items:start}
+.video-card{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:left;background:#1c2a36;border:1px solid #3d5060;border-radius:12px;overflow:hidden;min-width:0;padding:0 0 10px;color:#edf4fa}
+.video-card:hover,.video-card:focus-visible{background:#2b4151}
+.video-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#304554}
+.video-card strong,.video-card small{margin:0 9px;overflow-wrap:anywhere}
+.video-card strong{font-size:14px;line-height:1.3}.video-card small{color:#a7bfd0;font-size:12px;font-weight:500}
+#videoSettings{margin-top:16px;padding:10px;border:1px solid #405568;border-radius:10px}
+#videoSettings summary{cursor:pointer;font-size:13px;font-weight:700;color:#caddf1}
+#videoSettings p{font-size:12px;color:#b8cbd7;margin:8px 0;line-height:1.45}
+#videoSettings a{color:#a6e1ff}
+@media(max-width:390px){.video-form button{padding:7px;font-size:12px}.video-form input{padding:9px 7px}.video-grid{gap:8px}#videoGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.video-card strong{font-size:12px}}
  </style></head><body><main id="shell"><div class="cabinet"><header class="arch"><h1 class="brand">Michael’s Juke Box</h1><time id="cabinetClock" aria-label="Local time"></time><button id="duoReturn" type="button">iTunes</button><button id="connect" aria-label="Settings">⚙</button></header><form id="searchForm" class="console"><div class="searchfield"><input id="query" type="search" placeholder="Search any song, artist or album" autocomplete="off" enterkeyhint="search" aria-label="Search Spotify"><button id="clear" type="button" aria-label="Clear search">×</button></div><button id="keyToggle" type="button" aria-label="Digital keyboard">⌨</button><button class="search-action" type="submit">Find</button></form><div id="keyboard" class="keyboard" hidden aria-label="Digital keyboard"></div><div class="source-bar"><label for="sourceSelect">CD COLLECTION</label><select id="sourceSelect" aria-label="Choose music collection"><option value="home">My albums &amp; playlists</option><option value="history">Recently played</option><option value="new">New releases</option><option value="classic">Old-school classics</option><option value="dance">Dance &amp; club classics</option><option value="random">Random jukebox · songs &amp; albums</option><option value="songs">Random songs only</option><optgroup label="Music by decade"><option value="era60">60s</option><option value="era70">70s</option><option value="era80">80s</option><option value="era90">90s</option><option value="era00">2000s</option><option value="era10">2010s</option><option value="era20">2020s</option><option value="recent">Recent · last 12 months</option></optgroup></select><button id="newDiscovery" aria-label="Refresh collection" title="Discover more">↻</button></div><div class="music-tools"><select id="genreSelect" aria-label="Discovery genre"><option value="">All genres</option><option>Dance</option><option>Trance</option><option>Happy Hardcore</option><option>House</option><option>Techno</option><option>Rock</option><option>Pop</option><option>Hip hop</option><option>R&amp;B</option><option>Disco</option><option>Soul</option><option>Country</option><option>Indie</option><option>Jazz</option><option>Metal</option><option>Reggae</option></select><button id="surprise" title="Play a random song">⚄ Surprise</button><button id="nonstop" aria-pressed="false" title="Continue with discoveries when the queue ends">∞ Off</button></div><section class="window" aria-label="CD carousel"><div class="window-top"><span id="libraryHeading">MY SPOTIFY LIBRARY</span><span class="slotno" id="slot">— / —</span></div><div class="flip-stage" id="flipStage"><div class="flip-inner"><div class="flip-front" id="frontFace"><div id="rack" class="rack"></div><div class="rack-nav"><button id="left" aria-label="Previous CD">‹</button><div class="rack-caption"><strong id="rackLabel">Your CD library</strong><span id="rackArtist">Tap a cover to see tracks</span></div><button id="right" aria-label="Next CD">›</button></div></div><section class="selection flip-back" id="backFace" aria-hidden="true" inert><div class="selection-head"><img id="albumCover" alt="Album cover" hidden><div class="cover-empty" id="albumEmpty">♫</div><div><h2 id="albumTitle" class="album-title">Select a CD</h2><p id="albumArtist" class="album-artist"></p><a id="albumLink" class="album-link" href="https://open.spotify.com/" target="_blank" rel="noopener" hidden>Spotify ↗</a></div><button id="flipBack" aria-label="Return to covers">↶</button></div><div class="album-actions" id="albumActions" hidden><button id="playAlbum" class="primary">▶ Play all</button><button id="shuffleAlbum">Shuffle</button></div><div id="tracks" class="tracks"><p class="message">Select a cover.</p></div><div id="trackPages" class="nav"></div></section></div></div><p id="viewStatus" class="message" role="status" aria-live="polite"></p><button id="quickConnect" class="primary" hidden>Connect Spotify</button></section><section id="playerbar" class="playerbar" aria-label="Now playing"><div class="now"><img id="cover" alt="Now playing artwork" hidden><div class="now-placeholder" id="artFallback">♫</div><div class="now-details"><span class="now-kicker">NOW PLAYING · SPOTIFY</span><div class="now-title" id="track">Choose a tune</div><div class="now-artist" id="artist">Connect Spotify to get started</div></div><button id="likeTrack" aria-label="Save song to Spotify Liked Songs" title="Save to Liked Songs" disabled>＋</button></div><input id="progress" class="song-seek" type="range" min="0" max="1" step="1" value="0" aria-label="Seek within current song" disabled><div class="times"><span id="elapsed">0:00</span><span id="duration">0:00</span></div><div class="controls"><button id="queueOpen" aria-label="Open song queue" title="Song queue">Q<span id="queueCount"></span></button><button id="prev" aria-label="Previous track; hold to rewind" title="Tap for previous · hold to rewind" disabled>⏮</button><button id="play" aria-label="Play" disabled>▶</button><button id="next" aria-label="Next track; hold to fast-forward" title="Tap to skip · hold to fast-forward" disabled>⏭</button><a id="spotifyLink" href="https://open.spotify.com/" target="_blank" rel="noopener">● Spotify</a></div><p class="status" id="status" role="status" aria-live="polite">Ready to connect.</p><div class="audio" id="audioRow"><button id="enableAudio">Enable playback</button><small id="audioStatus"></small></div></section><section id="queuePanel" class="panel overlay" hidden><div class="row"><h3>Song queue</h3><button id="closeQueue">Close</button></div><p id="queueMessage">Add songs from any CD or playlist using +Q.</p><div class="row"><button id="startQueue">▶ Play queued songs</button><button id="refreshQueue">Refresh Spotify queue</button></div><h3 id="pendingHeading">Ready to play</h3><div id="pendingQueue"></div><h3>Up next on Spotify</h3><div id="spotifyQueue"></div></section><section id="settings" class="panel overlay" hidden><div class="row"><h3>Spotify settings</h3><button id="closeSettings">Close</button></div><p id="profile"></p><p id="installHelp" hidden>Home Screen app: connect once here, then your login is remembered in this app. If Spotify returns to Safari instead, use the finish sign-in option below.</p><div id="authReturn" hidden><p>Spotify returned to another browser. Copy this private one-time return link, reopen your Home Screen Juke Box and paste it in Finish sign-in. Do not send the link to anyone.</p><button id="copyAuthReturn">Copy private return link</button></div><details id="authFinish"><summary>Finish sign-in from another browser</summary><label for="authPaste">Private return link</label><input id="authPaste" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"><button id="resumeAuth">Finish sign-in</button></details><p>Use your existing Spotify Client ID. For playback here, Spotify Premium and browser playback support are required.</p><a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Developer dashboard</a><label>Redirect URL</label><code id="redirect"></code><button id="copyRedirect">Copy URL</button><label for="clientId">Client ID</label><input id="clientId" autocapitalize="none" autocomplete="off" spellcheck="false"><div class="row"><button id="signIn">Sign in with Spotify</button><button id="signOut" hidden>Disconnect</button></div><div id="deviceRow" hidden><label for="devices">Playback device</label><select id="devices"></select><div class="row"><button id="loadDevices">Refresh devices</button><button id="refresh">Refresh playback</button></div><label for="volume">Volume</label><input id="volume" type="range" min="0" max="100" value="80" disabled><div class="row"><button id="shuffle" disabled>Shuffle</button><button id="repeat" disabled>Repeat</button></div></div><div class="row"><button id="night">Night mode</button><button id="syncLibrary">Sync library</button></div><div class="display-settings"><h3>Playback display</h3><label for="themeSelect">Cabinet theme</label><select id="themeSelect"><option value="retro">Retro neon</option><option value="gold">Gold classic</option><option value="ice">Ice blue</option><option value="disco">Disco</option><option value="silver">Silver CD</option><option value="midnight">Midnight</option></select><label for="keepAwake">Keep screen awake</label><select id="keepAwake"><option value="on">Always on (default)</option><option value="off">Use phone auto-lock</option></select><p id="wakeStatus" role="status">Checking screen wake support…</p><label for="displayMode">Automatic carousel</label><select id="displayMode"><option value="both">Rotate automatically</option><option value="off">Manual browsing</option></select><input id="displayDelay" type="hidden" value="8"><label for="neonMode">Neon lights</label><select id="neonMode"><option value="ambient">Classic animated neon tubes</option><option value="steady">Steady glow</option><option value="off">Off</option></select><label for="carouselSpeed">Carousel interval</label><select id="carouselSpeed"><option value="4">Every 4 seconds</option><option value="6">Every 6 seconds</option><option value="8">Every 8 seconds</option><option value="15">Every 15 seconds</option></select><p>Artwork appears inside the jukebox. Carousel rotation visits every CD in the selected collection. The neon tubes are decorative, not timed to the music.</p></div></section><footer class="footer">App development By Michael Skinner · CD Juke Box 5.2</footer></div><section id="classicPlayer" aria-label="Classic click-wheel player" hidden><div class="classic-case"><div class="classic-screen"><div class="classic-bar"><span id="classicTitle">Michael’s iPod</span><span class="classic-links"><a id="classicSpotifyLink" href="https://open.spotify.com/" target="_blank" rel="noopener">Spotify</a><button id="classicJukebox" type="button">Jukebox</button></span><span id="classicPlaying" aria-label="Playback state"></span></div><form id="classicSearchForm" hidden><input id="classicQuery" type="search" autocomplete="off" placeholder="Song, artist or album" enterkeyhint="search" aria-label="Search Spotify"><button type="submit">Search</button></form><div id="classicSearchInfo" role="status" hidden></div><div class="classic-screenbody"><div id="classicRows" role="group" aria-label="Classic menu"></div><div id="classicNow" hidden><strong id="classicTrack"></strong><span id="classicArtist"></span><span id="classicAlbum"></span></div><div class="classic-art"><span id="classicArtFallback" aria-hidden="true">♫</span><img id="classicArt" alt="" hidden></div><div id="classicNowProgress" hidden><progress id="classicProgress" aria-label="Song progress" max="1" value="0"></progress><span id="classicTime"></span></div></div></div><div id="classicWheel" aria-label="Click wheel, swipe around the rim to browse"><button id="classicMenu" type="button" aria-label="Menu or back">MENU</button><button id="classicPrevious" type="button" aria-label="Previous track">⏮︎</button><button id="classicNext" type="button" aria-label="Next track">⏭︎</button><button id="classicPlay" type="button" aria-label="Play or pause">▶Ⅱ</button><button id="classicSelect" type="button" aria-label="Select highlighted item"></button></div><div class="classic-caption-row"><p class="classic-caption" id="classicHint" role="status">Swipe the wheel · Press centre to select</p><button id="classicAutoScroll" type="button" hidden aria-pressed="true">Ⅱ Scroll</button></div></div></section><section id="spotifyLaunch" aria-label="iTunes-style music library" hidden>
  <div class="itunes-window">
   <header class="itunes-toolbar">
@@ -313,7 +350,7 @@ body.duo-fill #classicPlayer{padding:0}body.duo-fill .classic-case{border-radius
   </header>
   <div class="itunes-content">
    <aside class="itunes-sidebar" aria-label="Music library sections">
-    <button id="itunesShuffle" type="button" aria-label="Random shuffle across Spotify"><span>⤨</span> Random shuffle</button><h2>LIBRARY</h2><button id="itunesAlbums" type="button"><span>▧</span> Albums</button><button id="itunesArtists" type="button"><span>♙</span> Artists</button><button id="itunesSongs" type="button"><span>♫</span> Songs</button><button id="itunesPlaylists" type="button"><span>☰</span> Playlists</button><button id="itunesGenres" type="button"><span>♪</span> Genres</button><button id="itunesYears" type="button"><span>◷</span> Years / decades</button><button id="itunesRecent" type="button"><span>◷</span> Recently played</button>
+    <button id="itunesShuffle" type="button" aria-label="Random shuffle across Spotify"><span>⤨</span> Random shuffle</button><h2>LIBRARY</h2><button id="itunesAlbums" type="button"><span>▧</span> Albums</button><button id="itunesArtists" type="button"><span>♙</span> Artists</button><button id="itunesSongs" type="button"><span>♫</span> Songs</button><button id="itunesPlaylists" type="button"><span>☰</span> Playlists</button><button id="itunesGenres" type="button"><span>♪</span> Genres</button><button id="itunesYears" type="button"><span>◷</span> Years / decades</button><button id="itunesVideos" type="button"><span>▶</span> Videos</button><button id="itunesRecent" type="button"><span>◷</span> Recently played</button>
     <h2>PLAYER</h2><button id="itunesNow" type="button"><span>▶</span> Now playing</button><button id="itunesSettings" type="button"><span>⚙</span> Settings</button>
    </aside>
    <div class="itunes-main">
@@ -336,6 +373,24 @@ body.duo-fill #classicPlayer{padding:0}body.duo-fill .classic-case{border-radius
    <p id="expandedStatus" role="status">Ready</p>
   </div>
  </section>
+</section>
+<section id="videoPanel" hidden role="dialog" aria-modal="true" aria-label="YouTube music videos">
+ <header class="video-header"><button id="videoBack" type="button">‹ Music</button><h1>Music videos</h1><span class="video-header-mark" aria-hidden="true">▶</span></header>
+ <div class="video-scroll">
+  <div class="video-search-area">
+   <form id="videoSearchForm" class="video-form"><input id="videoQuery" type="search" placeholder="Search music videos" aria-label="Search YouTube music videos" autocomplete="off" enterkeyhint="search"><button type="submit">Search</button></form>
+   <form id="videoLinkForm" class="video-form"><input id="videoLink" type="text" inputmode="url" placeholder="Paste YouTube video link" autocomplete="off" aria-label="YouTube video link"><button type="submit">Play video</button></form>
+   <div class="video-secondary"><button id="videoCurrentSong" type="button">Find current Spotify song</button><a id="videoSearchExternal" href="https://www.youtube.com/music" target="_blank" rel="noopener noreferrer">Open YouTube ↗</a></div>
+   <p id="videoStatus" role="status">Pick a video below or paste a YouTube link to play it here.</p>
+  </div>
+  <div id="videoNow" hidden>
+   <div id="videoFrameWrap"></div>
+   <div class="video-now-meta"><div class="video-now-text"><h2 id="videoTitle"></h2><p id="videoChannel"></p></div><div class="video-now-actions"><button id="videoSave" type="button" aria-pressed="false">＋ Save</button><button id="videoStop" type="button">Stop</button><a id="videoExternal" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube ↗</a></div></div>
+  </div>
+  <div class="video-tabs" aria-label="Video library"><button id="videoRecommended" type="button" aria-pressed="true">Dance classics</button><button id="videoSaved" type="button" aria-pressed="false">Saved</button><button id="videoRecent" type="button" aria-pressed="false">Recent</button><button id="videoResults" type="button" aria-pressed="false" hidden>Results</button></div>
+  <div id="videoGrid" role="group" aria-label="Music videos"></div><p id="videoEmpty" hidden>No videos here yet.</p>
+  <details id="videoSettings"><summary>Optional: search directly inside the app</summary><p>Without a key, Search opens YouTube's results. Copy a video link back here to play it. For in-app results, enable YouTube Data API v3 in Google Cloud and use a browser key restricted to this site and that API. The key stays in this browser and is not included in the app's code.</p><div class="video-form"><input id="videoKey" type="password" placeholder="Restricted YouTube API key" autocomplete="off" aria-label="YouTube Data API key"><button id="videoSaveKey" type="button">Save key</button><button id="videoClearKey" type="button">Clear</button></div><p><a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener noreferrer">Google Cloud API settings ↗</a></p></details>
+ </div>
 </section></main><script>'use strict';
 const $=id=>document.getElementById(id),base='https://api.spotify.com/v1',redirect=location.origin+location.pathname.replace(/index\.html$/,'').replace(/\/$/,'')+'/',prefix='mjb:v1:';const scopes='streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state user-read-currently-playing user-read-recently-played playlist-read-private playlist-read-collaborative playlist-modify-private playlist-modify-public user-library-read user-library-modify';
 const local={get(k,f=null){try{return JSON.parse(localStorage.getItem(prefix+k))??f}catch{return f}},set(k,v){try{localStorage.setItem(prefix+k,JSON.stringify(v));return true}catch{return false}},remove(k){try{localStorage.removeItem(prefix+k)}catch{}}};
@@ -572,7 +627,7 @@ buildKeyboard();paintRack();updateConnection();
  const isWide=()=>lastWide??readDisplay();
  const sortName=(a,b)=>a.name.localeCompare(b.name,'en-GB',{sensitivity:'base',numeric:true});
  const entry=(name,go,sub='',image='')=>({name,go,sub,image});
- const mainRows=()=>[entry('Music',music),entry('Now Playing',now),entry('Random Shuffle',()=>playAction(globalShuffle),'Random music across Spotify'),entry('Search Spotify',search),entry('Queue',()=>original(()=>$('queueOpen').click())),entry('Spotify settings',()=>original(()=>setTab('settings')))];
+ const mainRows=()=>[entry('Music',music),entry('Videos',()=>openVideoPanel()),entry('Now Playing',now),entry('Random Shuffle',()=>playAction(globalShuffle),'Random music across Spotify'),entry('Search Spotify',search),entry('Queue',()=>original(()=>$('queueOpen').click())),entry('Spotify settings',()=>original(()=>setTab('settings')))];
  function original(fn){jukeboxOverride=true;applyLook();fn()}
  function applyLook(wide=isWide()){
   if(lastWide!==null&&wide!==lastWide)jukeboxOverride=false;lastWide=wide;
@@ -684,7 +739,7 @@ buildKeyboard();paintRack();updateConnection();
  }
  function music(){push('music','Music',[
   entry('Albums',()=>library('album')),entry('Artists',artists),entry('Songs',()=>library('track'),'Liked songs & discovery'),
-  entry('Playlists',()=>library('playlist')),entry('Genres',()=>genrePicker()),entry('Years / decades',()=>yearPicker()),entry('Recently Played',recent),entry('Search Spotify',search)
+  entry('Playlists',()=>library('playlist')),entry('Genres',()=>genrePicker()),entry('Years / decades',()=>yearPicker()),entry('Videos',()=>openVideoPanel()),entry('Recently Played',recent),entry('Search Spotify',search)
  ])}
  function needConnection(p){if(connected())return true;setRows(p,[entry('Connect Spotify',()=>original(()=>setTab('settings')))],'Sign in to browse your music');return false}
  function rawItem(raw,type){return normalise(raw,type)}
@@ -815,7 +870,7 @@ buildKeyboard();paintRack();updateConnection();
  for(const event of ['pointerup','pointercancel','lostpointercapture'])wheel.addEventListener(event,stopGesture);
  wheel.addEventListener('click',e=>{if(e.detail&&Date.now()<blockUntil){e.preventDefault();e.stopImmediatePropagation()}},true);
  screen.addEventListener('keydown',e=>{if(e.target===query)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();step(e.key==='ArrowDown'?1:-1)}else if(e.key==='Escape'){e.preventDefault();back()}});
- $('itunesMy').onclick=()=>{if(current?.category&&current.discovery)myCategory(current.category)};$('itunesDiscover').onclick=()=>{if(current?.category&&!current.discovery)discover(current.category)};$('itunesRefresh').onclick=()=>{if(current?.discovery)runClassic(()=>loadDiscover(current,false))};$('itunesAlbums').onclick=()=>library('album');$('itunesArtists').onclick=artists;$('itunesSongs').onclick=()=>library('track');$('itunesPlaylists').onclick=()=>library('playlist');$('itunesRecent').onclick=recent;$('itunesGenres').onclick=()=>genrePicker();$('itunesYears').onclick=()=>yearPicker();$('itunesNow').onclick=()=>openExpanded($('itunesNow'));$('itunesShuffle').onclick=()=>runClassic(()=>playAction(globalShuffle));$('itunesSettings').onclick=()=>original(()=>setTab('settings'));$('itunesBack').onclick=back;
+ $('itunesMy').onclick=()=>{if(current?.category&&current.discovery)myCategory(current.category)};$('itunesDiscover').onclick=()=>{if(current?.category&&!current.discovery)discover(current.category)};$('itunesRefresh').onclick=()=>{if(current?.discovery)runClassic(()=>loadDiscover(current,false))};$('itunesAlbums').onclick=()=>library('album');$('itunesArtists').onclick=artists;$('itunesSongs').onclick=()=>library('track');$('itunesPlaylists').onclick=()=>library('playlist');$('itunesRecent').onclick=recent;$('itunesGenres').onclick=()=>genrePicker();$('itunesYears').onclick=()=>yearPicker();$('itunesVideos').onclick=()=>openVideoPanel($('itunesVideos'));$('itunesNow').onclick=()=>openExpanded($('itunesNow'));$('itunesShuffle').onclick=()=>runClassic(()=>playAction(globalShuffle));$('itunesSettings').onclick=()=>original(()=>setTab('settings'));$('itunesBack').onclick=back;
  $('itunesPrev').onclick=()=>runClassic(()=>skipSong(-1));$('itunesNext').onclick=()=>runClassic(()=>skipSong(1));$('itunesPlay').onclick=()=>{if(!connected()){statusClassic('Connect Spotify in Settings first');return}if($('play').disabled){statusClassic('Playback unavailable on this device');return}$('play').click()};
  $('itunesSearchForm').onsubmit=e=>{e.preventDefault();const field=$('itunesQuery'),q=field.value.trim();const p=current?.kind==='search'?current:search();p.q=q;field.value=q;query.value=q;if(q.length<2){setRows(p,[],'Type at least two characters');return}field.blur();runClassic(()=>doClassicSearch(p,q))};
 
@@ -838,6 +893,109 @@ buildKeyboard();paintRack();updateConnection();
  $('expandedSeek').addEventListener('pointerup',()=>{setTimeout(()=>{expandedScrubUri=null},0)});
  $('expandedSeek').addEventListener('pointercancel',()=>{expandedScrubUri=null;updateSpotifyLaunch()});
  
+
+ // YouTube video tab. The official iframe player owns video playback;
+ // Spotify's session/token and queue are never sent to YouTube.
+ const starterVideos=[
+  {id:'y6120QOlsfU',title:'Darude – Sandstorm',channel:'Darude'},
+  {id:'DvyCbevQbtI',title:'Robert Miles – Children',channel:'Robert Miles'},
+  {id:'P8JEm4d6Wu4',title:'Faithless – Insomnia',channel:'Faithless'},
+  {id:'F7aKqJsuPDg',title:'Scooter – Hyper Hyper',channel:'Scooter'},
+  {id:'LjZ2zwXbta4',title:'Cascada – Everytime We Touch',channel:'Cascada'},
+  {id:'9cQlVww0zKo',title:'Sash! – Ecuador',channel:'Altra Moda Music'}
+ ];
+ const videoIdOk=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{11}$/.test(id);
+ function cleanVideo(v){return videoIdOk(v?.id)?{id:v.id,title:String(v.title||'YouTube music video').slice(0,200),channel:String(v.channel||'YouTube').slice(0,100)}:null}
+ function loadVideoList(key){const items=local.get(key,[]);return Array.isArray(items)?items.map(cleanVideo).filter(Boolean).slice(0,100):[]}
+ let videoSaved=loadVideoList('youtubeSaved'),videoRecent=loadVideoList('youtubeRecent'),videoResults=[],videoSelected=null,videoMode='recommended',videoReturnFocus=null,videoPlaySeq=0,videoSearchSeq=0,videoSearchController=null,videoPausePromise=null;
+ let youtubeSearchKey=String(local.get('youtubeSearchKey','')||'');
+ const videoPanel=$('videoPanel'),videoWindow=$('spotifyLaunch');
+ function videoMsg(message){$('videoStatus').textContent=message}
+ function openVideoPanel(trigger=document.activeElement){
+  if(!videoPanel.hidden)return;videoReturnFocus=trigger;videoPanel.hidden=false;
+  for(const el of [cabinet,screen,videoWindow])el.inert=true;
+  $('videoKey').value=youtubeSearchKey;$('videoCurrentSong').disabled=!state?.item?.name;
+  switchVideoTab(videoMode);videoMsg('Pick a video below or paste a YouTube link to play it here.');$('videoBack').focus({preventScroll:true});
+ }
+ function stopVideo(){videoPlaySeq++;$('videoFrameWrap').replaceChildren();$('videoNow').hidden=true;videoSelected=null}
+ function closeVideoPanel(){
+  if(videoPanel.hidden)return;stopVideo();videoSearchSeq++;videoSearchController?.abort();videoSearchController=null;$('videoSearchForm').querySelector('button').disabled=false;
+  videoPanel.hidden=true;for(const el of [cabinet,screen,videoWindow])el.inert=false;videoReturnFocus?.focus?.({preventScroll:true});videoReturnFocus=null;
+ }
+ function parseVideoId(input){
+  const raw=String(input||'').trim();if(videoIdOk(raw))return raw;
+  let url;try{url=new URL(/^https?:\/\//i.test(raw)?raw:'https://'+raw)}catch{return null}
+  if(!['http:','https:'].includes(url.protocol)||url.username||url.password)return null;
+  const host=url.hostname.toLowerCase().replace(/^www\./,'');let id='';
+  if(host==='youtu.be')id=url.pathname.split('/')[1]||'';
+  else if(['youtube.com','m.youtube.com','music.youtube.com','youtube-nocookie.com'].includes(host)){
+   if(url.pathname==='/watch')id=url.searchParams.get('v')||'';
+   else if(/^\/(shorts|live|embed)\//.test(url.pathname))id=url.pathname.split('/')[2]||'';
+  }
+  return videoIdOk(id)?id:null;
+ }
+ function videoCandidates(){return videoMode==='saved'?videoSaved:videoMode==='recent'?videoRecent:videoMode==='results'?videoResults:starterVideos}
+ function renderVideoGrid(){
+  const target=$('videoGrid');target.replaceChildren();
+  const items=videoCandidates();$('videoEmpty').hidden=!!items.length;
+  $('videoEmpty').textContent=videoMode==='saved'?'No saved videos yet. Tap Save on a playing video.':videoMode==='recent'?'No recently played videos yet.':'No videos found.';
+  for(const v of items){
+   const button=document.createElement('button');button.type='button';button.className='video-card';button.title=v.title;
+   const img=document.createElement('img');img.src='https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg';img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>{img.onerror=null;img.removeAttribute('src')};
+   const title=document.createElement('strong');title.textContent=v.title;const sub=document.createElement('small');sub.textContent=v.channel;button.append(img,title,sub);button.onclick=()=>playVideo(v);target.append(button);
+  }
+ }
+ function switchVideoTab(mode){
+  videoMode=mode==='results'&&!videoResults.length?'recommended':mode;
+  for(const [m,id] of [['recommended','videoRecommended'],['saved','videoSaved'],['recent','videoRecent'],['results','videoResults']])$(id).setAttribute('aria-pressed',String(m===videoMode));
+  $('videoResults').hidden=!videoResults.length;renderVideoGrid();
+ }
+ function updateVideoSave(){const b=$('videoSave'),saved=videoSaved.some(v=>v.id===videoSelected?.id);b.textContent=saved?'✓ Saved':'＋ Save';b.setAttribute('aria-pressed',String(saved))}
+ async function pauseSpotifyForVideo(){
+  if(!state?.is_playing||!connected())return;
+  if(!videoPausePromise){videoPausePromise=(async()=>{if(localPlayback())await sdk.pause();else await command('/me/player/pause','PUT')})().finally(()=>{videoPausePromise=null})}
+  return videoPausePromise;
+ }
+ async function playVideo(raw){
+  const v=cleanVideo(raw);if(!v||videoPanel.hidden)return;
+  const serial=++videoPlaySeq;let pauseFailed=false;videoMsg('Loading video…');
+  try{await pauseSpotifyForVideo()}catch{pauseFailed=true}
+  if(videoPanel.hidden||serial!==videoPlaySeq)return;
+  const frame=document.createElement('iframe');frame.title=v.title;frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';
+  frame.src='https://www.youtube-nocookie.com/embed/'+v.id+'?playsinline=1&autoplay=1&rel=0';
+  $('videoFrameWrap').replaceChildren(frame);videoSelected=v;$('videoNow').hidden=false;$('videoTitle').textContent=v.title;$('videoChannel').textContent=v.channel;$('videoExternal').href='https://www.youtube.com/watch?v='+v.id;
+  videoRecent=[v,...videoRecent.filter(x=>x.id!==v.id)].slice(0,30);local.set('youtubeRecent',videoRecent);updateVideoSave();if(videoMode==='recent')renderVideoGrid();
+  videoMsg(pauseFailed?'Spotify could not be paused. Pause it manually if both are playing.':'If autoplay is blocked, tap Play. If embedding is unavailable, open the video on YouTube.');
+  $('videoNow').scrollIntoView({block:'nearest',behavior:'auto'});
+ }
+ function youtubeSearchUrl(term){return 'https://www.youtube.com/results?search_query='+encodeURIComponent(term+' official music video')}
+ async function findVideos(term){
+  term=String(term||'').trim();if(!term){videoMsg('Enter a song or artist to search.');return}
+  const id=parseVideoId(term);if(id){return playVideo(starterVideos.find(v=>v.id===id)||videoSaved.find(v=>v.id===id)||videoRecent.find(v=>v.id===id)||{id,title:'YouTube music video',channel:'YouTube'})}
+  const external=youtubeSearchUrl(term);$('videoSearchExternal').href=external;
+  if(!youtubeSearchKey){window.open(external,'_blank','noopener,noreferrer');videoMsg('Choose a video in YouTube, copy its link and paste it above.');return}
+  videoSearchController?.abort();const controller=new AbortController();videoSearchController=controller;const serial=++videoSearchSeq,b=$('videoSearchForm').querySelector('button');b.disabled=true;videoMsg('Searching YouTube…');
+  try{
+   const params=new URLSearchParams({part:'snippet',q:term+' official music video',type:'video',videoEmbeddable:'true',maxResults:'18',videoCategoryId:'10',safeSearch:'moderate',relevanceLanguage:'en',regionCode:'GB',key:youtubeSearchKey});
+   const res=await fetch('https://www.googleapis.com/youtube/v3/search?'+params,{signal:controller.signal,referrerPolicy:'strict-origin-when-cross-origin',cache:'no-store'});
+   if(!res.ok)throw Error('YouTube search unavailable (check your restricted key or quota).');
+   const data=await res.json();if(serial!==videoSearchSeq||videoPanel.hidden)return;
+   videoResults=(Array.isArray(data.items)?data.items:[]).map(v=>cleanVideo({id:v.id?.videoId,title:decodeVideoText(v.snippet?.title),channel:decodeVideoText(v.snippet?.channelTitle)})).filter(Boolean);
+   if(videoResults.length){switchVideoTab('results');videoMsg(videoResults.length+' matching videos. Choose one to play here.')}else{switchVideoTab('recommended');videoMsg('No matches found. Try another song or search YouTube directly.')}
+  }catch(e){if(e.name!=='AbortError'&&serial===videoSearchSeq&&!videoPanel.hidden)videoMsg('In-app search unavailable. Use Open YouTube, or check your API key.')}
+  finally{if(serial===videoSearchSeq){b.disabled=false;videoSearchController=null}}
+ }
+ function decodeVideoText(value){const t=document.createElement('textarea');t.innerHTML=String(value||'');return t.value}
+ $('videoBack').onclick=closeVideoPanel;videoPanel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeVideoPanel()}});
+ $('videoLinkForm').onsubmit=e=>{e.preventDefault();const id=parseVideoId($('videoLink').value);if(!id){videoMsg('Paste a valid YouTube video link or video ID.');return}const v=[...starterVideos,...videoSaved,...videoRecent,...videoResults].find(v=>v.id===id)||{id,title:'YouTube music video',channel:'YouTube'};playVideo(v)};
+ $('videoSearchForm').onsubmit=e=>{e.preventDefault();findVideos($('videoQuery').value)};
+ $('videoCurrentSong').onclick=()=>{const item=state?.item;if(!item)return videoMsg('No Spotify song is currently selected.');const q=[item.artists?.map(a=>a.name).join(' '),item.name].filter(Boolean).join(' ');$('videoQuery').value=q;findVideos(q)};
+ $('videoStop').onclick=()=>{stopVideo();videoMsg('Video stopped.')};
+ $('videoSave').onclick=()=>{if(!videoSelected)return;const v=videoSelected,exists=videoSaved.some(x=>x.id===v.id);videoSaved=exists?videoSaved.filter(x=>x.id!==v.id):[v,...videoSaved].slice(0,100);const ok=local.set('youtubeSaved',videoSaved);updateVideoSave();if(videoMode==='saved')renderVideoGrid();videoMsg(ok?(exists?'Removed from saved videos.':'Saved video.'):'Browser storage unavailable; this change will not persist.')};
+ for(const [m,id] of [['recommended','videoRecommended'],['saved','videoSaved'],['recent','videoRecent'],['results','videoResults']])$(id).onclick=()=>switchVideoTab(m);
+ $('videoSaveKey').onclick=()=>{const key=$('videoKey').value.trim();if(!/^[A-Za-z0-9_-]{20,100}$/.test(key)){videoMsg('Enter a valid browser-restricted YouTube Data API key.');return}youtubeSearchKey=key;const ok=local.set('youtubeSearchKey',key);videoMsg(ok?'Search key saved in this browser.':'Search key set temporarily; browser storage is unavailable.')};
+ $('videoClearKey').onclick=()=>{youtubeSearchKey='';$('videoKey').value='';local.remove('youtubeSearchKey');videoSearchSeq++;videoSearchController?.abort();videoSearchController=null;$('videoSearchForm').querySelector('button').disabled=false;videoMsg('Search key removed. Search will open YouTube.')};
+ 
  // Browse-only auto-scroll. Never selects playback or acts in the background.
  let autoBrowse=local.get('autoBrowseScroll',true)!==false,lastBrowseMove=Date.now(),browsePauseUntil=0;
  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -857,7 +1015,7 @@ buildKeyboard();paintRack();updateConnection();
  }
  function autoBrowseTick(){
   const p=current,t=Date.now();
-  if(!enabled||!autoBrowse||document.hidden||!$('largePlayer').hidden||!p?.category||p.loading||gesture||t<browsePauseUntil||t-lastBrowseMove<6000||document.activeElement?.matches('input,textarea,select,[contenteditable=true]'))return;
+  if(!enabled||!autoBrowse||document.hidden||!$('largePlayer').hidden||!$('videoPanel').hidden||!p?.category||p.loading||gesture||t<browsePauseUntil||t-lastBrowseMove<6000||document.activeElement?.matches('input,textarea,select,[contenteditable=true]'))return;
   const indexes=p.entries.map((e,i)=>e.itemType?i:-1).filter(i=>i>=0);
   if(!indexes.length)return;lastBrowseMove=t;
   if(visibleMode==='classic'){
