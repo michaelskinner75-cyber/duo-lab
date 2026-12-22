@@ -1,0 +1,18 @@
+{
+  "id": "./?edition=iphone16",
+  "name": "Dooda Tunes",
+  "short_name": "Dooda Tunes",
+  "start_url": "./?edition=iphone16",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#151b20",
+  "theme_color": "#151b20",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
