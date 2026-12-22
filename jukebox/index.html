@@ -421,7 +421,7 @@ async function finishAuth(q){const pending=pendingAuth();if(!pending||q.get('sta
 async function handleCallback(){const q=new URLSearchParams(location.search);if(!q.has('code')&&!q.has('error'))return;const url=location.href;history.replaceState(null,'',redirect);if(q.has('error')){clearPending();throw Error('Spotify sign-in was cancelled: '+q.get('error'))}const pending=pendingAuth();if(!pending||q.get('state')!==pending.nonce||Date.now()-pending.created>15*60*1000){returnLink=url;$('authReturn').hidden=false;setTab('settings');view('Spotify returned to a different browser. Use the return link below to finish in the app.');return}await finishAuth(q)}
 async function resumeAuth(){const raw=$('authPaste').value.trim();let url;try{url=new URL(raw)}catch{throw Error('Paste the complete Spotify return link.')}const target=new URL(redirect);if(url.origin!==target.origin||url.pathname!==target.pathname)throw Error('This is not the Juke Box return link.');await finishAuth(url.searchParams);updateConnection();$('settings').hidden=true;msg('Spotify connected on this device.');if(hasStreaming())loadSDK().catch(reportError);syncMusic(true).catch(reportError);await refreshPlayback(true);try{await devices()}catch{}}
 async function token(force=false){session=readSession();if(!session)throw Error('Connect Spotify first.');if(!force&&Date.now()<session.expires-60000)return session.access_token;const before=session;if(!refreshPromise){const work=async()=>{const stored=readSession();if(!stored){session=null;updateConnection();throw Error('Connect Spotify first.')}if(stored.access_token!==before.access_token||stored.sessionId!==before.sessionId){session=stored;return stored.access_token}if(!stored.refresh_token)throw Error('Please reconnect Spotify.');try{const data=await tokenRequest({client_id:stored.clientId||client,grant_type:'refresh_token',refresh_token:stored.refresh_token});const latest=readSession();if(!latest||latest.sessionId!==stored.sessionId){session=latest;if(!latest){updateConnection();throw Error('Spotify disconnected.')}return latest.access_token}return saveSession(data,stored,stored.clientId||client).access_token}catch(e){const latest=readSession();if(!latest||latest.sessionId!==stored.sessionId){session=latest;if(latest)return latest.access_token;updateConnection();throw Error('Spotify disconnected.')}if(e.code==='invalid_grant'){local.remove('session');session=null;updateConnection();throw Error('Spotify authorisation expired. Reconnect in Settings.')}if(e.code==='invalid_client')throw Error('Spotify rejected the Client ID. Check the developer dashboard.');throw e}};refreshPromise=(navigator.locks?.request?navigator.locks.request('mjb-spotify-refresh',work):work()).finally(()=>{refreshPromise=null})}return refreshPromise}
-async function api(path,method='GET',body,again=true){if(Date.now()<rateUntil)throw Error('Spotify rate limit. Try again in '+Math.ceil((rateUntil-Date.now())/1000)+' seconds.');const url=path.startsWith('https://api.spotify.com/v1/')?path:base+path;const access=await token();const res=await fetch(url,{method,headers:{Authorization:'Bearer '+access,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),cache:'no-store'});if(res.status===401&&again){await token(true);return api(path,method,body,false)}if(res.status===204||res.status===202)return null;if(res.status===429){rateUntil=Date.now()+1000*Math.max(1,Number(res.headers.get('Retry-After'))||15);throw Error('Spotify rate limit. Please try again shortly.')}const raw=await res.text();let data;try{data=raw?JSON.parse(raw):null}catch{data=null}if(!res.ok){const reason=data?.error?.message||('Spotify HTTP '+res.status);if(res.status===404&&path.includes('/me/player'))throw Error('No active Spotify device. Open Spotify, start a song, then refresh.');if(res.status===403)throw Error('Spotify denied this action. Check Premium, app access and device permissions. '+reason);throw Error(reason)}return data}
+async function api(path,method='GET',body,again=true){if(Date.now()<rateUntil)throw Error('Spotify rate limit. Try again in '+Math.ceil((rateUntil-Date.now())/1000)+' seconds.');const url=path.startsWith('https://api.spotify.com/v1/')?path:base+path;const access=await token();const res=await fetch(url,{method,headers:{Authorization:'Bearer '+access,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),cache:'no-store'});if(res.status===401&&again){await token(true);return api(path,method,body,false)}if(res.status===204||res.status===202)return null;if(res.status===429){rateUntil=Date.now()+1000*Math.max(1,Number(res.headers.get('Retry-After'))||15);throw Error('Spotify rate limit. Please try again shortly.')}const raw=await res.text();let data;try{data=raw?JSON.parse(raw):null}catch{data=null}if(!res.ok){const reason=data?.error?.message||('Spotify HTTP '+res.status);if(res.status===404&&path.includes('/me/player')){const e=Error('Spotify could not find the selected playback device.');e.status=404;e.spotifyReason=reason;throw e;}if(res.status===403)throw Error('Spotify denied this action. Check Premium, app access and device permissions. '+reason);throw Error(reason)}return data}
 function time(ms){const s=Math.max(0,Math.floor((ms||0)/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function showPlayback(p){consumeManualPlayed(p);rememberPlayed(p);state=p;const item=p?.item;$('track').textContent=item?.name||'Choose a tune';$('artist').textContent=item?.artists?.map(a=>a.name).join(', ')||item?.show?.name||(connected()?'Choose a track to play.':'Connect Spotify to get started');const img=safeImage(item?.album?.images?.[0]?.url||item?.images?.[0]?.url);$('cover').hidden=!img;$('artFallback').hidden=!!img;if(img&&$('cover').getAttribute('src')!==img)$('cover').src=img;if(!img)$('cover').removeAttribute('src');$('spotifyLink').href=safeSpotify(item?.external_urls?.spotify);const dis=p?.actions?.disallows||{};const on=connected()&&!!p?.device&&!p.device.is_restricted;$('play').disabled=(!on&&!connected())||(p?.is_playing?dis.pausing:dis.resuming)===true;$('play').textContent=p?.is_playing?'Ⅱ':'▶';$('play').setAttribute('aria-label',p?.is_playing?'Pause':'Play');$('prev').disabled=!on||!item;$('next').disabled=!on||!item;$('shuffle').disabled=!on||!!dis.toggling_shuffle;$('repeat').disabled=!on||!!dis.toggling_repeat;$('shuffle').textContent='Shuffle: '+(p?.shuffle_state?'On':'Off');$('repeat').textContent='Repeat: '+(p?.repeat_state||'off');if(p?.device?.id&&(!localMode||p.device.id===sdkId))deviceId=p.device.id;$('volume').disabled=!on||p?.device?.supports_volume!==true;if(localMode&&sdkId)$('volume').disabled=false;if(p?.device?.volume_percent!=null)$('volume').value=p.device.volume_percent;paintProgress();updateVisual()}
 let stateAt=0,scrub=null,seekCommit=null;
@@ -433,7 +433,11 @@ function bindScrubber(id){const b=$(id);let gestureUri=null;b.addEventListener('
 async function refreshPlayback(announce=false){if(!connected()||busy||document.hidden)return;busy=true;try{const p=await api('/me/player');stateAt=Date.now();showPlayback(p);if(announce)msg(p?.device?'Connected · '+p.device.name:'Connected. Choose a song to play.')}catch(e){if(announce)msg(e.message)}finally{busy=false}}
 async function devices(){if(!connected())return;const data=await api('/me/player/devices');deviceList=data?.devices||[];const sel=$('devices');sel.replaceChildren();const empty=el('option','Select playback device');empty.value='';sel.append(empty);deviceList.filter(d=>d.id&&!d.is_restricted).forEach(d=>{const o=el('option',d.name+(d.is_active?' (active)':''));o.value=d.id;sel.append(o)});sel.value=deviceId||deviceList.find(d=>d.is_active)?.id||'';if(!deviceId&&sel.value)deviceId=sel.value;if(localMode&&sdkId){deviceId=sdkId;sel.value=sdkId}}
 function paramDevice(path){return path+(deviceId?(path.includes('?')?'&':'?')+'device_id='+encodeURIComponent(deviceId):'')}
-async function command(path,method='PUT',body){await api(paramDevice(path),method,body);msg('Sent to Spotify.');setTimeout(()=>refreshPlayback(),750)}
+async function command(path,method='PUT',body){
+ if(path==='/me/player/play'&&method==='PUT'&&body&&localMode)await startBrowserPlayback(body);
+ else await api(paramDevice(path),method,body);
+ msg('Sent to Spotify.');setTimeout(()=>refreshPlayback(),750)
+}
 function validUri(x){return typeof x==='string'&&/^spotify:(track|album|playlist|artist):[A-Za-z0-9]+$/.test(x)}
 function normalise(item,type){if(!item)return null;const kind=type||item.type||'track';if(!validUri(item.uri))return null;return {name:item.name||'Untitled',uri:item.uri,type:kind,url:safeSpotify(item.external_urls?.spotify),image:safeImage(item.album?.images?.[0]?.url||item.images?.[0]?.url),subtitle:item.artists?.map(x=>x.name).join(', ')||item.owner?.display_name||kind,id:item.id}}
 let sdk=null,sdkId='',sdkLoading=null,sdkError='',localMode=true;
@@ -442,11 +446,75 @@ function showMainPlayer(){document.body.classList.add('main-player');document.bo
 function reportError(e){const message=e?.message||String(e);msg(message);view(message)}
 function hasStreaming(){return !!session&&String(session.scope||'').split(' ').includes('streaming')}
 function updateAudioButton(){const b=$('enableAudio');if(!connected()){b.textContent='Connect Spotify';$('audioStatus').textContent='Sign in to listen.';return}if(!hasStreaming()){b.textContent='Enable Spotify playback';$('audioStatus').textContent='One-time permission update required.';return}b.textContent=sdkId?'Play on this device':'Enable playback';$('audioStatus').textContent=sdkError|| (sdkId?'Juke Box audio ready. Select a song.':'Preparing browser audio…')}
-function disconnectSDK(){if(sdk){try{sdk.disconnect()}catch{}}sdk=null;sdkId='';sdkLoading=null;sdkError=''}
-function loadSDK(){if(sdk&&sdkId)return Promise.resolve();if(sdkLoading)return sdkLoading;if(!hasStreaming())return Promise.reject(Error('Enable Spotify playback to update permissions.'));sdkLoading=new Promise((resolve,reject)=>{let done=false;const finish=(err)=>{if(done)return;done=true;clearTimeout(timeout);if(err){sdkError=err.message;updateAudioButton();reject(err)}else resolve()};const timeout=setTimeout(()=>finish(Error('Browser player did not become ready. Try Safari or refresh.')),20000);
-function init(){if(!window.Spotify?.Player){finish(Error('Spotify browser player unavailable.'));return}if(sdk){try{sdk.disconnect()}catch{}}sdk=new Spotify.Player({name:'Michael’s Juke Box',getOAuthToken:cb=>{token().then(cb).catch(reportError)},volume:.8});sdk.addListener('ready',({device_id})=>{sdkId=device_id;localMode=true;sdkError='';deviceId=sdkId;updateAudioButton();finish();devices().catch(()=>{})});sdk.addListener('not_ready',()=>{sdkId='';sdkError='Browser audio disconnected. Refresh or enable playback again.';updateAudioButton()});['initialization_error','authentication_error','account_error','playback_error'].forEach(type=>sdk.addListener(type,({message})=>{const e=Error(message||'Spotify browser audio error');sdkError=e.message;updateAudioButton();reportError(e);finish(e)}));sdk.addListener('autoplay_failed',()=>{$('audioStatus').textContent='Tap Play on this device, then tap the song or Play again.';msg('Your browser blocked automatic playback. Tap Play again.')});sdk.addListener('player_state_changed',p=>{if(p&&localMode&&sdkId){const t=p.track_window?.current_track;stateAt=Date.now();showPlayback({device:{id:sdkId,name:'Michael’s Juke Box',supports_volume:false},item:t?{name:t.name,uri:t.uri,artists:t.artists,album:t.album,duration_ms:p.duration,external_urls:{spotify:t.uri?.replace('spotify:track:','https://open.spotify.com/track/')}}:null,is_playing:!p.paused,progress_ms:p.position,actions:{disallows:p.disallows||{}},shuffle_state:p.shuffle,repeat_state:['off','context','track'][p.repeat_mode]||'off'})}});sdk.connect().then(ok=>{if(!ok)finish(Error('Could not connect browser player.'))}).catch(finish)}
-if(window.Spotify?.Player)init();else{window.onSpotifyWebPlaybackSDKReady=init;const script=document.createElement('script');script.src='https://sdk.scdn.co/spotify-player.js';script.async=true;script.onerror=()=>finish(Error('Spotify player could not load. Check your connection.'));document.head.append(script)}}).finally(()=>{sdkLoading=null});return sdkLoading}
-async function prepareAudio(){if(!localMode&&deviceId)return;if(!hasStreaming()){await signin();throw Error('Grant Spotify playback permission, then choose a song again.')}if(!sdk||!sdkId){loadSDK().catch(reportError);throw Error('Browser audio is preparing. Tap Enable playback, then choose the song again.')}const activated=sdk.activateElement();await activated;deviceId=sdkId;localMode=true}
+function disconnectSDK(){
+ const old=sdk;sdk=null;sdkId='';sdkLoading=null;sdkError='';if(localMode)deviceId='';
+ if(old){try{old.disconnect()}catch{}}
+}
+function loadSDK(){
+ if(sdk&&sdkId)return Promise.resolve();
+ if(sdkLoading)return sdkLoading;
+ if(!hasStreaming())return Promise.reject(Error('Enable Spotify playback to update permissions.'));
+ const task=new Promise((resolve,reject)=>{
+  let done=false;
+  const finish=(err)=>{if(done)return;done=true;clearTimeout(timeout);if(err){sdkError=err.message;updateAudioButton();reject(err)}else resolve()};
+  const timeout=setTimeout(()=>finish(Error('The built-in Spotify player is not ready yet. Tap the song or shuffle again.')),20000);
+  function init(){
+   if(done)return;
+   if(!window.Spotify?.Player){finish(Error('Spotify browser player unavailable.'));return}
+   const old=sdk;sdk=null;sdkId='';if(old){try{old.disconnect()}catch{}}
+   let player;try{player=new Spotify.Player({name:'Michael’s Juke Box',getOAuthToken:cb=>{token().then(cb).catch(reportError)},volume:.8})}catch(e){finish(e);return}
+   sdk=player;
+   player.addListener('ready',({device_id})=>{if(sdk!==player)return;sdkId=device_id;sdkError='';if(localMode)deviceId=sdkId;updateAudioButton();finish();devices().catch(()=>{})});
+   player.addListener('not_ready',()=>{if(sdk!==player)return;if(localMode&&deviceId===sdkId)deviceId='';sdkId='';sdkError='Browser audio disconnected. Choose a song to reconnect.';updateAudioButton()});
+   ['initialization_error','authentication_error','account_error','playback_error'].forEach(type=>player.addListener(type,({message})=>{if(sdk!==player)return;const e=Error(message||'Spotify browser audio error');sdkError=e.message;updateAudioButton();reportError(e);finish(e)}));
+   player.addListener('autoplay_failed',()=>{if(sdk!==player)return;$('audioStatus').textContent='Tap Play in this app to activate audio.';msg('Your browser blocked automatic playback. Tap Play in this app.')});
+   player.addListener('player_state_changed',p=>{if(sdk===player&&p&&localMode&&sdkId){const t=p.track_window?.current_track;stateAt=Date.now();showPlayback({device:{id:sdkId,name:'Michael’s Juke Box',supports_volume:false},item:t?{name:t.name,uri:t.uri,artists:t.artists,album:t.album,duration_ms:p.duration,external_urls:{spotify:t.uri?.replace('spotify:track:','https://open.spotify.com/track/')}}:null,is_playing:!p.paused,progress_ms:p.position,actions:{disallows:p.disallows||{}},shuffle_state:p.shuffle,repeat_state:['off','context','track'][p.repeat_mode]||'off'})}});
+   try{player.connect().then(ok=>{if(!ok&&sdk===player)finish(Error('Could not connect the built-in Spotify player. Tap the song again.'))}).catch(finish)}catch(e){finish(e)}
+  }
+  if(window.Spotify?.Player)init();else{
+   window.onSpotifyWebPlaybackSDKReady=init;
+   const script=document.createElement('script');script.src='https://sdk.scdn.co/spotify-player.js';script.async=true;script.onerror=()=>finish(Error('Spotify player could not load. Check your connection.'));document.head.append(script)
+  }
+ });
+ const job=task.finally(()=>{if(sdkLoading===job)sdkLoading=null});sdkLoading=job;return job
+}
+async function prepareAudio(){
+ if(!localMode&&deviceId)return;
+ if(!hasStreaming()){await signin();throw Error('Grant Spotify playback permission, then choose a song again.')}
+ if(!sdk||!sdkId){msg('Connecting the built-in Spotify player…');await loadSDK()}
+ if(!sdk||!sdkId)throw Error('The built-in player is not ready. Tap the song again.');
+ await sdk.activateElement();deviceId=sdkId;localMode=true
+}
+// Spotify can retain a stale Connect device after backgrounding/folding the
+// phone. Recover only the built-in player, only for an explicit Play request.
+const missingPlaybackDevice=e=>e?.status===404;
+const playbackDelay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function transferBrowserDevice(id){
+ await api('/me/player','PUT',{device_ids:[id],play:false});
+ for(let i=0;i<3;i++){
+  await playbackDelay(350);
+  const info=await api('/me/player/devices');
+  if(info?.devices?.some(d=>d.id===id&&d.is_active&&!d.is_restricted))return;
+ }
+}
+async function startBrowserPlayback(body){
+ for(let attempt=0;attempt<2;attempt++){
+  if(!localMode)throw Error('Playback device changed. Choose the song again.');
+  if(!sdk||!sdkId)await prepareAudio();
+  if(!localMode||!sdkId)throw Error('The built-in player is not ready. Tap the song again.');
+  const id=sdkId;deviceId=id;
+  const send=()=>api('/me/player/play?device_id='+encodeURIComponent(id),'PUT',body);
+  try{await send();return}catch(e){if(!missingPlaybackDevice(e))throw e}
+  msg('Reconnecting the built-in Spotify player…');
+  try{
+   await transferBrowserDevice(id);
+   if(!localMode||sdkId!==id){const e=Error('Player device changed during reconnect');e.status=404;throw e}
+   await send();return
+  }catch(e){if(!missingPlaybackDevice(e))throw e}
+  if(attempt===0){disconnectSDK();await loadSDK();if(sdk&&sdkId){await sdk.activateElement();deviceId=sdkId}}
+ }
+ throw Error('Could not reconnect the built-in Spotify player. Tap the song again in this app.');
+}
 async function enableAudio(){if(!connected()){setTab('settings');return}if(!hasStreaming()){await signin();return}if(!sdk||!sdkId){await loadSDK();$('audioStatus').textContent='Ready. Tap Play on this device again to activate audio.';return}await sdk.activateElement();deviceId=sdkId;localMode=true;if(state?.device?.id===sdkId){$('audioStatus').textContent='Juke Box ready. Choose a song or press Play.';return}if(state?.item&&state.is_playing){await api('/me/player','PUT',{device_ids:[sdkId],play:true});msg('Playback transferred to your Juke Box.')}else{$('audioStatus').textContent='Juke Box ready. Choose a song.';view('Choose a song to play.')}}
 
 let albums=[],selectedIndex=0,selectedAlbum=null,albumTracks=[],searchTimer=0,flipTimer=0,trackSeq=0,searchSeq=0,searchNext=null,mode='home',lastQuery='',touchX=0;
@@ -597,7 +665,7 @@ async function nonstopTick(){if(!nonstop||nonstopBusy||skipBusy||(nextSelection&
 setInterval(()=>nonstopTick().catch(reportError),2000);paintNonstop();
 
 buildKeyboard();paintRack();updateConnection();
-(async()=>{try{await handleCallback()}catch(e){reportError(e);setTab('settings')}updateConnection();if(connected()){msg('Spotify connected.');if(hasStreaming())loadSDK().catch(reportError);try{const p=await api('/me');$('profile').textContent='Welcome back, '+(p?.display_name||'Spotify user')}catch{}syncMusic(true).catch(reportError);await refreshPlayback(true);try{await devices()}catch{} }else if(!returnLink)view(installedApp()?'Connect Spotify once in this Home Screen app.':'Connect Spotify once to load your personal CD library.')})();setInterval(()=>{if(!document.hidden)paintProgress()},1000);setInterval(()=>refreshPlayback(),12000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshPlayback(true);syncMusic().catch(reportError)}});setInterval(()=>{if(!document.hidden)syncMusic().catch(reportError)},120000);
+(async()=>{try{await handleCallback()}catch(e){reportError(e);setTab('settings')}updateConnection();if(connected()){msg('Spotify connected.');if(hasStreaming())loadSDK().catch(reportError);try{const p=await api('/me');$('profile').textContent='Welcome back, '+(p?.display_name||'Spotify user')}catch{}syncMusic(true).catch(reportError);await refreshPlayback(true);try{await devices()}catch{} }else if(!returnLink)view(installedApp()?'Connect Spotify once in this Home Screen app.':'Connect Spotify once to load your personal CD library.')})();setInterval(()=>{if(!document.hidden)paintProgress()},1000);setInterval(()=>refreshPlayback(),12000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(connected()&&localMode&&hasStreaming()&&!sdkId)loadSDK().catch(reportError);refreshPlayback(true);syncMusic().catch(reportError)}});setInterval(()=>{if(!document.hidden)syncMusic().catch(reportError)},120000);
 
 
 // Classic interface. No separate Spotify session or playback device.
@@ -698,7 +766,7 @@ buildKeyboard();paintRack();updateConnection();
  function step(d){const p=current;if(!p?.entries.length||p.kind==='now')return;p.selected=(p.selected+d+p.entries.length)%p.entries.length;highlight();sync()}
  function activate(){const p=current;if(p?.kind==='now')back();else if(p?.entries[p.selected]?.go)runClassic(p.entries[p.selected].go)}
  function now(){if(current?.kind!=='now')push('now','Now Playing');else sync()}
- async function playAction(fn){if(!connected()){statusClassic('Connect Spotify in Settings first');return}const p=current;await fn();if(active(p)){if(visibleMode==='classic')now();else statusClassic('Playing on Spotify')}}
+ async function playAction(fn){if(!connected()){statusClassic('Connect Spotify in Settings first');return}const p=current;statusClassic('Starting playback here…');await fn();if(active(p)){if(visibleMode==='classic')now();else statusClassic('Playing on Spotify')}}
  async function playItem(t,context=null,tracks=[]){await playAction(async()=>{
   const target=nextSelection;let body;
   if(t.type==='track'){body=context?{context_uri:context.uri,offset:{uri:t.uri}}:carouselPlayBody(t,tracks.length?tracks:[t])}
