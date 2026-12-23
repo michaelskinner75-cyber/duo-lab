@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pocket Arcade update</title><style>body{font:16px system-ui;background:#151b25;color:#e4ebf6;padding:24px;display:grid;justify-items:center;gap:18px;text-align:center}button,a{font:inherit;background:#c6ff7c;color:#172019;border:none;padding:12px 24px;border-radius:8px;font-weight:bold;text-decoration:none}p{max-width:480px}</style><h1>Pocket Arcade v3</h1><p id="status">Updating the arcade offline cache. Your saved high scores and settings will not be deleted.</p><button id="go">Update and open</button><a href="./pocket-arcade/?release=3">Open arcade</a><script>
+const status=document.getElementById('status'),button=document.getElementById('go'),scope=new URL('./pocket-arcade/',location.href).href;
+async function update(){
+ button.disabled=true;
+ try{
+  if('serviceWorker' in navigator){
+   const regs=await navigator.serviceWorker.getRegistrations();
+   const old=regs.find(r=>r.scope===scope);if(old)await old.unregister();
+   if('caches' in window){const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('michaels-pocket-arcade-')).map(k=>caches.delete(k)));}
+   const reg=await navigator.serviceWorker.register('./pocket-arcade/sw.js',{scope:'./pocket-arcade/',updateViaCache:'none'});
+   const worker=reg.installing||reg.waiting||reg.active;
+   if(worker&&worker.state!=='activated')await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Update timed out')),20000);const check=()=>{if(worker.state==='activated'){clearTimeout(timer);resolve()}else if(worker.state==='redundant'){clearTimeout(timer);reject(new Error('Update failed'))}};worker.addEventListener('statechange',check);check()});
+  }
+  status.textContent='Update ready. Opening the arcade…';location.replace(scope+'?release=3');
+ }catch(err){status.textContent='The update could not finish. Check your internet connection and tap Update and open again.';button.disabled=false;}
+}
+button.onclick=update;
+</script></html>

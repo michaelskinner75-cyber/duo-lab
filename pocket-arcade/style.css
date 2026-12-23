@@ -4,3 +4,12 @@
 .console,.console *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none}
 .console,.console button,.dpad,.action-buttons,.control-area{touch-action:none}
 .console button:focus:not(:focus-visible){outline:none}
+
+/* Five cartridges; keep layout compact on the folded display. */
+.cartridges{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:420px){.cartridges{gap:4px}.cart{padding-inline:1px}.cart-label{font-size:clamp(7px,1.9vw,10px)}}
+html,body,.console,.console *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent!important}
+.console ::selection{background:transparent;color:inherit}
+.console button{-webkit-appearance:none;touch-action:none;outline:none}
+.console button:focus-visible{outline:2px solid #e2ff9f;outline-offset:2px}
+.version-tag{color:#bbdfb4;font-weight:bold;letter-spacing:.06em}
