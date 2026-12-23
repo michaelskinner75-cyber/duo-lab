@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#151b25"><title>Michael's Pocket Arcade</title><meta name="description" content="An original retro arcade made for foldable phones."><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Pocket Arcade"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png" type="image/png"><link rel="stylesheet" href="style.css"></head>
+<body>
+<main class="console" id="console">
+<section class="upper">
+  <header class="topline"><div class="brand"><span class="brand-icon"><i></i><i></i><i></i><i></i></span><span>MICHAEL'S <strong>POCKET ARCADE</strong></span></div><div class="hardware"><span class="led"></span><span>POWER</span><button id="full" class="top-button" aria-label="Toggle full screen" title="Fullscreen">⛶</button></div></header>
+  <div class="bezel">
+    <div class="screen-head"><div><span class="status-dot"></span> <span id="screenLabel">GAME LIBRARY</span></div><span id="record">BEST —</span></div>
+    <div class="display" id="display">
+      <canvas id="game" width="384" height="216" aria-label="Game display"></canvas>
+      <div class="screen-overlay" id="overlay">
+        <div class="menu-panel" id="menuPanel"><div class="menu-kicker">POCKET ARCADE <span>✦</span> VOL. 01</div><h1 id="gameTitle">STAR SALVAGE</h1><div class="hero-art" id="heroArt" aria-hidden="true"></div><p id="gameDesc">Collect crystals and blast through a meteor field.</p><button class="play" id="play">▶ &nbsp; PLAY GAME</button><div class="mini-hint" id="menuHint">Use the D-pad · A to fire</div></div>
+        <div class="message-panel" id="messagePanel" hidden><span class="menu-kicker" id="messageTag"></span><h2 id="messageTitle"></h2><p id="messageText"></p><button class="play" id="resume"></button><button class="display-secondary" id="backMenu">GAME LIBRARY</button></div>
+      </div>
+      <div class="scanlines"></div>
+    </div>
+    <div class="screen-footer"><span id="offlineStatus">PIXEL DISPLAY</span><span class="screen-notch"></span><span id="footerStatus">READY</span></div>
+  </div>
+</section>
+<div class="hinge"><div></div><span>● &nbsp; ● &nbsp; ●</span><div></div></div>
+<section class="lower">
+  <div class="cart-head"><div>GAME CARTRIDGES</div><button class="layout-btn" id="layout" title="Switch layout">▤ <span>FOLD MODE</span></button></div>
+  <nav class="cartridges" aria-label="Choose a game" id="cartridges"></nav>
+  <div class="control-area">
+    <div class="dpad-wrap"><div class="dpad-shadow"><div class="dpad">
+      <button data-key="up" class="dir up" aria-label="Up">▲</button><button data-key="left" class="dir left" aria-label="Left">◀</button><div class="dpad-center"></div><button data-key="right" class="dir right" aria-label="Right">▶</button><button data-key="down" class="dir down" aria-label="Down">▼</button>
+    </div></div><span class="control-label">DIRECTION</span></div>
+    <div class="center-controls">
+      <div class="speaker"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="system-buttons"><div><button id="select" class="pill-button" aria-label="Game library"></button><span>SELECT</span></div><div><button id="start" class="pill-button" aria-label="Start or pause"></button><span>START</span></div></div>
+      <button id="sound" class="sound-btn" aria-label="Toggle sound">♪ <span>SOUND ON</span></button>
+    </div>
+    <div class="action-wrap"><div class="action-buttons"><div class="action-slot b-slot"><button data-key="b" class="action b" aria-label="B action">B</button><span id="bLabel">BOOST</span></div><div class="action-slot a-slot"><button data-key="a" class="action a" aria-label="A action">A</button><span id="aLabel">FIRE</span></div></div><span class="control-label">ACTION</span></div>
+  </div>
+  <footer><span>DESIGNED BY MICHAEL SKINNER</span><span>POCKET SERIES • 01</span></footer>
+</section>
+</main>
+<script src="app.js"></script>
+</body></html>
