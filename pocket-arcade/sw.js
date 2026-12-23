@@ -1,5 +1,5 @@
 const CACHE_PREFIX='michaels-pocket-arcade-';
-const CACHE=CACHE_PREFIX+'v1';
+const CACHE=CACHE_PREFIX+'v2';
 const ROOT=new URL('./',self.registration.scope);
 const FILES=['./','index.html','style.css','app.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'].map(p=>new URL(p,ROOT).href);
 self.addEventListener('install',event=>{

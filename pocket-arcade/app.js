@@ -8,7 +8,7 @@ const GAMES=[
  {name:'MOON HOP',short:'Moon Hop',icon:'☾',art:'✧ ▰ ☾ ▰ ✧',color:'#ffc17a',desc:'Leap across lunar platforms before the moonquake catches up.',hint:'Left/right to move · A to jump · B to dash',a:'JUMP',b:'DASH'}
 ];
 const storage={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let best=storage.get('pocket-arcade-best-v1',{}),sound=storage.get('pocket-arcade-sound',true),flat=storage.get('pocket-arcade-flat',false),chosen=0,mode='menu',state=null,last=performance.now(),input=new Set(),edges=new Set(),pointerKeys=new Map(),audio;
+let best=storage.get('pocket-arcade-best-v1',{}),sound=storage.get('pocket-arcade-sound',true),flat=storage.get('pocket-arcade-flat',false),chosen=0,mode='menu',state=null,last=performance.now(),input=new Set(),edges=new Set(),pointerKeys=new Map(),touchKeys=new Map(),keyboardKeys=new Map(),audio;
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(n,a,b)=>Math.min(b,Math.max(a,n)),hit=(a,b,r)=>Math.hypot(a.x-b.x,a.y-b.y)<r;
 const stars=Array.from({length:75},()=>({x:rnd(0,W),y:rnd(0,H),s:rnd(0.5,2.5)}));
 function tone(f=440,t=.065,shape='square',volume=.028){if(!sound)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type=shape;o.frequency.setValueAtTime(f,audio.currentTime);g.gain.setValueAtTime(volume,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+t);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+t)}catch{}}
@@ -118,14 +118,111 @@ function endGame(){if(mode!=='play')return;mode='over';let score=Math.floor(stat
 function toggleStart(){if(mode==='play')pause();else if(mode==='paused')resume();else startGame()}
 function keyDown(key){if(input.has(key))return;input.add(key);edges.add(key);document.querySelectorAll('[data-key="'+key+'"]').forEach(x=>x.classList.add('is-pressed'));if(mode==='menu'){if(key==='left'||key==='up')menu(chosen-1);if(key==='right'||key==='down')menu(chosen+1);if(key==='a')startGame()}else if(mode==='over'&&key==='a')startGame();else if(mode==='paused'&&key==='a')resume()}
 function keyUp(key){input.delete(key);document.querySelectorAll('[data-key="'+key+'"]').forEach(x=>x.classList.remove('is-pressed'))}
-function clearInput(){input.clear();edges.clear();pointerKeys.clear();document.querySelectorAll('.is-pressed').forEach(x=>x.classList.remove('is-pressed'))}
+function clearInput(){
+  input.clear();edges.clear();pointerKeys.clear();touchKeys.clear();keyboardKeys.clear();
+  document.querySelectorAll('.is-pressed').forEach(x=>x.classList.remove('is-pressed'));
+}
 GAMES.forEach((g,i)=>{let b=document.createElement('button');b.className='cart';b.style.setProperty('--game-color',g.color);b.innerHTML='<span class="cart-icon">'+g.icon+'</span><span class="cart-label">'+g.short+'</span>';b.onclick=()=>{if(chosen===i&&mode==='menu')startGame();else menu(i)};$('cartridges').append(b)});
-document.querySelectorAll('[data-key]').forEach(btn=>{const key=btn.dataset.key;btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.setPointerCapture?.(e.pointerId);pointerKeys.set(e.pointerId,key);keyDown(key)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(ev,e=>{if(pointerKeys.get(e.pointerId)===key){pointerKeys.delete(e.pointerId);if(!Array.from(pointerKeys.values()).includes(key))keyUp(key)}});btn.addEventListener('click',e=>{if(e.detail===0){keyDown(key);keyUp(key)}})});
+
+// Each finger, mouse/pen pointer and physical key owns its own input.
+// Releasing one input never releases a different finger's held button.
+const pressedByAny=key=>[pointerKeys,touchKeys,keyboardKeys].some(map=>[...map.values()].includes(key));
+function setSource(map,id,key){
+  const old=map.get(id);
+  if(map.has(id)&&old===key)return;
+  map.set(id,key);
+  if(old&&!pressedByAny(old))keyUp(old);
+  if(key&&!input.has(key))keyDown(key);
+}
+function releaseSource(map,id){
+  if(!map.has(id))return;
+  const key=map.get(id);map.delete(id);
+  if(key&&!pressedByAny(key))keyUp(key);
+}
+const consoleEl=$('console');
+const controlAtTarget=target=>target?.closest?.('[data-key]')?.dataset.key??null;
+const controlAtPoint=(x,y)=>controlAtTarget(document.elementFromPoint(x,y));
+const cancelDefault=e=>{if(e.cancelable)e.preventDefault()};
+const captureNonPassive={capture:true,passive:false};
+const nativeTouch=('ontouchstart' in window)||(navigator.maxTouchPoints>0&&typeof TouchEvent!=='undefined');
+
+// iOS touch events are handled directly. In particular, touchend/touchcancel
+// are observed at window level, even when a finger is released off a button.
+function reconcileTouches(e){
+  const live=new Set(Array.from(e.touches||[],t=>t.identifier));
+  for(const id of [...touchKeys.keys()])if(!live.has(id))releaseSource(touchKeys,id);
+}
+window.addEventListener('touchstart',e=>{
+  let handled=false;
+  for(const t of Array.from(e.changedTouches||[])){
+    const key=controlAtTarget(t.target)||controlAtPoint(t.clientX,t.clientY);
+    if(!key)continue;
+    handled=true;setSource(touchKeys,t.identifier,key);
+  }
+  if(handled||touchKeys.size)cancelDefault(e);
+  reconcileTouches(e);
+},captureNonPassive);
+window.addEventListener('touchmove',e=>{
+  let handled=false;
+  for(const t of Array.from(e.changedTouches||[])){
+    if(!touchKeys.has(t.identifier))continue;
+    handled=true;setSource(touchKeys,t.identifier,controlAtPoint(t.clientX,t.clientY));
+  }
+  if(handled||touchKeys.size)cancelDefault(e);
+  reconcileTouches(e);
+},captureNonPassive);
+for(const type of ['touchend','touchcancel'])window.addEventListener(type,e=>{
+  const handled=Array.from(e.changedTouches||[]).some(t=>touchKeys.has(t.identifier));
+  if(handled)cancelDefault(e);
+  for(const t of Array.from(e.changedTouches||[]))releaseSource(touchKeys,t.identifier);
+  reconcileTouches(e);
+  if(type==='touchcancel'&&!e.touches?.length)for(const id of [...touchKeys.keys()])releaseSource(touchKeys,id);
+},captureNonPassive);
+
+// Mouse and pen (and browsers without native touch events) use Pointer Events.
+// A window-level release/cancel and lost capture fallback prevents latched keys.
+document.querySelectorAll('[data-key]').forEach(btn=>{
+  btn.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='touch'&&nativeTouch)return;
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    cancelDefault(e);
+    try{btn.setPointerCapture?.(e.pointerId)}catch{}
+    setSource(pointerKeys,e.pointerId,btn.dataset.key);
+  },{passive:false});
+  btn.addEventListener('lostpointercapture',e=>releaseSource(pointerKeys,e.pointerId));
+  // Keyboard/assistive activation, without synthesising extra touch presses.
+  btn.addEventListener('click',e=>{
+    if(e.detail!==0||input.has(btn.dataset.key))return;
+    keyDown(btn.dataset.key);keyUp(btn.dataset.key);
+  });
+});
+window.addEventListener('pointermove',e=>{
+  if(!pointerKeys.has(e.pointerId))return;
+  if(e.pointerType==='mouse'&&e.buttons===0){releaseSource(pointerKeys,e.pointerId);return;}
+  cancelDefault(e);
+  setSource(pointerKeys,e.pointerId,controlAtPoint(e.clientX,e.clientY));
+},captureNonPassive);
+for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,e=>{
+  if(pointerKeys.has(e.pointerId)){cancelDefault(e);releaseSource(pointerKeys,e.pointerId)}
+},captureNonPassive);
+
+// Block Safari's text selection, link/menu previews and drag gestures in the console.
+for(const type of ['selectstart','contextmenu','dragstart','gesturestart','gesturechange','gestureend']){
+  consoleEl.addEventListener(type,cancelDefault,captureNonPassive);
+}
 const keyMap={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',z:'a',x:'b',' ':'a'};
-window.addEventListener('keydown',e=>{let k=keyMap[e.key];if(k){e.preventDefault();keyDown(k)}else if(e.key==='Enter'&&!e.repeat){e.preventDefault();toggleStart()}else if(e.key==='Escape'&&!e.repeat){e.preventDefault();mode==='play'?pause():menu()}});
-window.addEventListener('keyup',e=>{if(keyMap[e.key])keyUp(keyMap[e.key])});
-window.addEventListener('blur',()=>{if(mode==='play')pause();else clearInput()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause()});
+const mappedKey=e=>keyMap[e.key]||keyMap[e.key?.toLowerCase()];
+window.addEventListener('keydown',e=>{
+  const k=mappedKey(e);if(k){e.preventDefault();setSource(keyboardKeys,e.code||e.key,k)}
+  else if(e.key==='Enter'&&!e.repeat){e.preventDefault();toggleStart()}
+  else if(e.key==='Escape'&&!e.repeat){e.preventDefault();mode==='play'?pause():menu()}
+});
+window.addEventListener('keyup',e=>releaseSource(keyboardKeys,e.code||e.key));
+function resetInterruptedInput(){if(mode==='play')pause();else clearInput()}
+window.addEventListener('blur',resetInterruptedInput);
+window.addEventListener('pagehide',resetInterruptedInput);
+window.addEventListener('orientationchange',clearInput);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetInterruptedInput()});
 $('play').onclick=startGame;$('start').onclick=toggleStart;$('select').onclick=()=>menu();$('resume').onclick=resume;$('backMenu').onclick=()=>menu();
 function refreshSound(){$('sound').innerHTML='♪ <span>SOUND '+(sound?'ON':'OFF')+'</span>';$('sound').setAttribute('aria-pressed',sound)}
 $('sound').onclick=()=>{sound=!sound;storage.set('pocket-arcade-sound',sound);refreshSound();if(sound)tone(540,.09,'triangle')};
@@ -138,7 +235,7 @@ function loop(now){let dt=Math.min(.045,Math.max(0,(now-last)/1000));last=now;if
 refreshSound();refreshLayout();menu();requestAnimationFrame(loop);
 if('serviceWorker' in navigator){
   window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready).then(reg=>{
+    navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(reg=>{
       if(reg.scope===new URL('./',location.href).href){
         document.getElementById('offlineStatus').textContent='OFFLINE READY';
       }
